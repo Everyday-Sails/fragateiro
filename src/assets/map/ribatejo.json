@@ -1,0 +1,610 @@
+{
+  "source": "OpenStreetMap contributors (ODbL), via the Overpass API",
+  "built": "2026-12-02",
+  "bbox": {
+    "south": 39.2,
+    "west": -8.72,
+    "north": 39.48,
+    "east": -8.4
+  },
+  "origin": {
+    "lat": 39.3,
+    "lon": -8.56
+  },
+  "cellSize": 10,
+  "width": 2757,
+  "height": 3097,
+  "northWest": {
+    "x": -13783.02,
+    "y": 19903.32
+  },
+  "places": [
+    {
+      "name": "Achete",
+      "kind": "village",
+      "x": -11303,
+      "y": 3280
+    },
+    {
+      "name": "Advagar",
+      "kind": "hamlet",
+      "x": -13027,
+      "y": 5854
+    },
+    {
+      "name": "Alcanena",
+      "kind": "town",
+      "x": -9454,
+      "y": 17532
+    },
+    {
+      "name": "Alcanhões",
+      "kind": "town",
+      "x": -8471,
+      "y": -464
+    },
+    {
+      "name": "Alcorochel",
+      "kind": "village",
+      "x": -2225,
+      "y": 13172
+    },
+    {
+      "name": "Almajões",
+      "kind": "hamlet",
+      "x": -8099,
+      "y": 6988
+    },
+    {
+      "name": "Almeirim",
+      "kind": "city",
+      "x": -5953,
+      "y": -10041
+    },
+    {
+      "name": "Almeirim",
+      "kind": "hamlet",
+      "x": -13473,
+      "y": 12545
+    },
+    {
+      "name": "Alpiarça",
+      "kind": "town",
+      "x": -2112,
+      "y": -4430
+    },
+    {
+      "name": "Alto da Coelha",
+      "kind": "hamlet",
+      "x": 3634,
+      "y": -1417
+    },
+    {
+      "name": "Areolas",
+      "kind": "hamlet",
+      "x": 9843,
+      "y": 9512
+    },
+    {
+      "name": "Arneiro das Milhariças",
+      "kind": "village",
+      "x": -12580,
+      "y": 11004
+    },
+    {
+      "name": "Arneiro dos Borralhos",
+      "kind": "hamlet",
+      "x": -11990,
+      "y": 3965
+    },
+    {
+      "name": "Assacaias",
+      "kind": "hamlet",
+      "x": -9247,
+      "y": -4333
+    },
+    {
+      "name": "Azenha",
+      "kind": "hamlet",
+      "x": -13154,
+      "y": 12213
+    },
+    {
+      "name": "Azinhaga",
+      "kind": "village",
+      "x": 2742,
+      "y": 5568
+    },
+    {
+      "name": "Azoia de Baixo",
+      "kind": "village",
+      "x": -13076,
+      "y": -512
+    },
+    {
+      "name": "Boquilobo",
+      "kind": "hamlet",
+      "x": 771,
+      "y": 14115
+    },
+    {
+      "name": "Brôa",
+      "kind": "hamlet",
+      "x": 3058,
+      "y": 6934
+    },
+    {
+      "name": "Brogueira",
+      "kind": "village",
+      "x": -1125,
+      "y": 15970
+    },
+    {
+      "name": "Bugalhos",
+      "kind": "village",
+      "x": -7515,
+      "y": 16052
+    },
+    {
+      "name": "Caniceira",
+      "kind": "hamlet",
+      "x": 4253,
+      "y": -1909
+    },
+    {
+      "name": "Cardais",
+      "kind": "hamlet",
+      "x": -2439,
+      "y": 16135
+    },
+    {
+      "name": "Carregueira",
+      "kind": "village",
+      "x": 12413,
+      "y": 13203
+    },
+    {
+      "name": "Casais Campinos",
+      "kind": "hamlet",
+      "x": 12111,
+      "y": -9458
+    },
+    {
+      "name": "Casais de Asseiceira",
+      "kind": "hamlet",
+      "x": -11869,
+      "y": 5360
+    },
+    {
+      "name": "Casais Romeiros",
+      "kind": "hamlet",
+      "x": -6745,
+      "y": 17767
+    },
+    {
+      "name": "Casal Cepo",
+      "kind": "hamlet",
+      "x": -885,
+      "y": 14274
+    },
+    {
+      "name": "Casal das Oliveiras",
+      "kind": "hamlet",
+      "x": 4268,
+      "y": -1127
+    },
+    {
+      "name": "Casal do Saramago",
+      "kind": "hamlet",
+      "x": -6708,
+      "y": 14475
+    },
+    {
+      "name": "Casal Féteira",
+      "kind": "hamlet",
+      "x": 1306,
+      "y": 4766
+    },
+    {
+      "name": "Casalinho",
+      "kind": "hamlet",
+      "x": 699,
+      "y": -6769
+    },
+    {
+      "name": "Casével",
+      "kind": "village",
+      "x": -4580,
+      "y": 9696
+    },
+    {
+      "name": "Caveira",
+      "kind": "hamlet",
+      "x": 1753,
+      "y": 16561
+    },
+    {
+      "name": "Chã de Cima",
+      "kind": "hamlet",
+      "x": -12812,
+      "y": 12815
+    },
+    {
+      "name": "Chamusca",
+      "kind": "town",
+      "x": 6867,
+      "y": 6192
+    },
+    {
+      "name": "Comeiras de Baixo",
+      "kind": "hamlet",
+      "x": -9531,
+      "y": 6517
+    },
+    {
+      "name": "Dom Fernando",
+      "kind": "hamlet",
+      "x": -11552,
+      "y": 4722
+    },
+    {
+      "name": "Dona Belida",
+      "kind": "hamlet",
+      "x": -12730,
+      "y": 3097
+    },
+    {
+      "name": "Entroncamento",
+      "kind": "city",
+      "x": 7907,
+      "y": 18269
+    },
+    {
+      "name": "Filhós",
+      "kind": "hamlet",
+      "x": -8414,
+      "y": 14917
+    },
+    {
+      "name": "Frade de Baixo",
+      "kind": "hamlet",
+      "x": -3391,
+      "y": -9074
+    },
+    {
+      "name": "Golegã",
+      "kind": "town",
+      "x": 6311,
+      "y": 11256
+    },
+    {
+      "name": "Gouxaria",
+      "kind": "hamlet",
+      "x": -7599,
+      "y": 19419
+    },
+    {
+      "name": "Gouxaria",
+      "kind": "hamlet",
+      "x": -3789,
+      "y": -7860
+    },
+    {
+      "name": "Ilha da Sardinha",
+      "kind": "islet",
+      "x": -8476,
+      "y": -6843
+    },
+    {
+      "name": "Lamaceiros",
+      "kind": "hamlet",
+      "x": 11147,
+      "y": 9092
+    },
+    {
+      "name": "Liteiros",
+      "kind": "hamlet",
+      "x": -3198,
+      "y": 18424
+    },
+    {
+      "name": "Louriceira",
+      "kind": "village",
+      "x": -9490,
+      "y": 14100
+    },
+    {
+      "name": "Malhou",
+      "kind": "village",
+      "x": -10786,
+      "y": 14015
+    },
+    {
+      "name": "Marruas",
+      "kind": "hamlet",
+      "x": -2017,
+      "y": 18390
+    },
+    {
+      "name": "Mato de Miranda",
+      "kind": "hamlet",
+      "x": 499,
+      "y": 7401
+    },
+    {
+      "name": "Meia Via",
+      "kind": "village",
+      "x": 5145,
+      "y": 19235
+    },
+    {
+      "name": "Moita",
+      "kind": "hamlet",
+      "x": -10225,
+      "y": 12346
+    },
+    {
+      "name": "Moita do Norte",
+      "kind": "village",
+      "x": 10986,
+      "y": 19165
+    },
+    {
+      "name": "Monsanto",
+      "kind": "village",
+      "x": -13128,
+      "y": 17884
+    },
+    {
+      "name": "Monte Branco",
+      "kind": "hamlet",
+      "x": -8375,
+      "y": 17472
+    },
+    {
+      "name": "Nascentes do Alviela",
+      "kind": "hamlet",
+      "x": -13293,
+      "y": 15758
+    },
+    {
+      "name": "Nossa Senhora de Fátima",
+      "kind": "village",
+      "x": 6764,
+      "y": 18376
+    },
+    {
+      "name": "Parceiros de Igreja",
+      "kind": "village",
+      "x": -4462,
+      "y": 16860
+    },
+    {
+      "name": "Parceiros de São João",
+      "kind": "hamlet",
+      "x": -5204,
+      "y": 16727
+    },
+    {
+      "name": "Peral",
+      "kind": "hamlet",
+      "x": -8455,
+      "y": 17914
+    },
+    {
+      "name": "Pernes",
+      "kind": "village",
+      "x": -8648,
+      "y": 9367
+    },
+    {
+      "name": "Pinheiro Grande",
+      "kind": "village",
+      "x": 10461,
+      "y": 10475
+    },
+    {
+      "name": "Pombalinho",
+      "kind": "village",
+      "x": 520,
+      "y": 4739
+    },
+    {
+      "name": "Ponte da Chamusca",
+      "kind": "hamlet",
+      "x": 9179,
+      "y": 8660
+    },
+    {
+      "name": "Portela das Padeiras",
+      "kind": "hamlet",
+      "x": -11892,
+      "y": -3215
+    },
+    {
+      "name": "Pousados",
+      "kind": "hamlet",
+      "x": -8025,
+      "y": 16764
+    },
+    {
+      "name": "Póvoa de Santarém",
+      "kind": "village",
+      "x": -10631,
+      "y": 733
+    },
+    {
+      "name": "Quinta da Cardiga",
+      "kind": "hamlet",
+      "x": 9442,
+      "y": 16010
+    },
+    {
+      "name": "Quinta da Labruja",
+      "kind": "hamlet",
+      "x": 8881,
+      "y": 12220
+    },
+    {
+      "name": "Quinta das Vendas",
+      "kind": "hamlet",
+      "x": 7229,
+      "y": 15684
+    },
+    {
+      "name": "Reguengo do Alviela",
+      "kind": "hamlet",
+      "x": -1520,
+      "y": 3189
+    },
+    {
+      "name": "Resgais",
+      "kind": "hamlet",
+      "x": -3787,
+      "y": 15422
+    },
+    {
+      "name": "Resgais",
+      "kind": "hamlet",
+      "x": -3463,
+      "y": 15654
+    },
+    {
+      "name": "Riachos",
+      "kind": "town",
+      "x": 4170,
+      "y": 15612
+    },
+    {
+      "name": "Salvador",
+      "kind": "hamlet",
+      "x": 13022,
+      "y": -9951
+    },
+    {
+      "name": "Santarém",
+      "kind": "city",
+      "x": -10915,
+      "y": -7037
+    },
+    {
+      "name": "Santos",
+      "kind": "hamlet",
+      "x": -13265,
+      "y": 8275
+    },
+    {
+      "name": "São Caetano",
+      "kind": "hamlet",
+      "x": 9206,
+      "y": 15549
+    },
+    {
+      "name": "São João Batista",
+      "kind": "village",
+      "x": 7355,
+      "y": 16830
+    },
+    {
+      "name": "São Vicente do Paul",
+      "kind": "village",
+      "x": -6303,
+      "y": 5670
+    },
+    {
+      "name": "Sobral",
+      "kind": "hamlet",
+      "x": -5478,
+      "y": 7127
+    },
+    {
+      "name": "Tapada",
+      "kind": "hamlet",
+      "x": -8314,
+      "y": -7681
+    },
+    {
+      "name": "Tojosa",
+      "kind": "hamlet",
+      "x": -6277,
+      "y": 4677
+    },
+    {
+      "name": "Torre do Bispo",
+      "kind": "hamlet",
+      "x": -8840,
+      "y": 4068
+    },
+    {
+      "name": "Torres Novas",
+      "kind": "city",
+      "x": 1762,
+      "y": 19861
+    },
+    {
+      "name": "Ulme",
+      "kind": "village",
+      "x": 11241,
+      "y": 1706
+    },
+    {
+      "name": "Vale de Cavalos",
+      "kind": "village",
+      "x": 3497,
+      "y": -1018
+    },
+    {
+      "name": "Vale de Figueira",
+      "kind": "village",
+      "x": -5716,
+      "y": 1627
+    },
+    {
+      "name": "Vale do Carvão",
+      "kind": "hamlet",
+      "x": 829,
+      "y": 15784
+    },
+    {
+      "name": "Vaqueiros",
+      "kind": "village",
+      "x": -7427,
+      "y": 12236
+    },
+    {
+      "name": "Verdelho",
+      "kind": "hamlet",
+      "x": -10927,
+      "y": 1728
+    },
+    {
+      "name": "Vila Moreira",
+      "kind": "village",
+      "x": -10199,
+      "y": 18744
+    },
+    {
+      "name": "Vila Nova da Barquinha",
+      "kind": "town",
+      "x": 11119,
+      "y": 17496
+    }
+  ],
+  "seamarks": [],
+  "bridges": {},
+  "heights": {
+    "source": "Copernicus GLO-30 DEM (© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA)",
+    "cellSize": 40,
+    "width": 690,
+    "height": 775,
+    "scale": 0.1,
+    "offset": -100
+  },
+  "cover": {
+    "source": "ESA WorldCover 10 m 2021 v200 (© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium; CC BY 4.0)",
+    "cellSize": 40,
+    "width": 690,
+    "height": 775
+  },
+  "lighthouses": []
+}
