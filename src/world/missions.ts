@@ -180,6 +180,24 @@ export const AREA_MISSIONS: Record<AreaId, { courses: RegattaCourse[]; routes: R
     ],
     grounds: [],
   },
+  leziria: {
+    courses: [],
+    routes: [
+      { id: 'vfx-azambuja', from: 'Vila Franca de Xira', to: 'Azambuja', boat: 'falua', description: t('route.vfx-azambuja') },
+      { id: 'salvaterra-valada', from: 'Salvaterra de Magos', to: 'Valada', boat: 'canoa', description: t('route.salvaterra-valada') },
+      { id: 'valada-santarem', from: 'Valada', to: 'Santarém', boat: 'falua', description: t('route.valada-santarem') },
+    ],
+    grounds: [],
+  },
+  ribatejo: {
+    courses: [],
+    routes: [
+      { id: 'santarem-vfigueira', from: 'Santarém', to: 'Vale de Figueira', boat: 'canoa', description: t('route.santarem-vfigueira') },
+      { id: 'azinhaga-chamusca', from: 'Azinhaga', to: 'Chamusca', boat: 'canoa', description: t('route.azinhaga-chamusca') },
+      { id: 'golega-barquinha', from: 'Golegã', to: 'Vila Nova da Barquinha', boat: 'canoa', description: t('route.golega-barquinha') },
+    ],
+    grounds: [],
+  },
   delos: {
     courses: [],
     routes: [
@@ -203,6 +221,8 @@ export const AREA_MISSIONS: Record<AreaId, { courses: RegattaCourse[]; routes: R
 export const CLEANUPS: Record<AreaId, CleanupInfo[]> = {
   oeste: [{ id: 'clean-peniche', name: t('cleanup.peniche'), at: 'Porto de Peniche' }],
   delos: [],
+  leziria: [],
+  ribatejo: [],
   medio: [{ id: 'clean-constancia', name: t('cleanup.constancia'), at: 'Constância' }],
   tejo: [
     { id: 'clean-lisboa', name: t('cleanup.lisboa'), at: 'Lisboa' },
@@ -264,6 +284,8 @@ export const SUPPLIES: Record<AreaId, SupplyInfo[]> = {
   madeira: [],
   oeste: [],
   delos: [],
+  leziria: [],
+  ribatejo: [],
 };
 
 /** Whaling: the ports a whale hunt can start from (the Azores only). */
@@ -277,6 +299,8 @@ export const WHALING: Record<AreaId, string[]> = {
   madeira: [],
   oeste: [],
   delos: [],
+  leziria: [],
+  ribatejo: [],
 };
 
 /** The missions of the area open now. */

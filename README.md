@@ -193,8 +193,10 @@ preview. Open `/tools/workshop/` (see `docs/MODELS.md`).
 ## The maps
 
 There are eight sailing areas, each its own map, chosen in the mission menu (or with
-`?area=tejo|medio|arcachon|aveiro|azores|madeira|oeste`; the choice is remembered; the Pasaia map is hidden from the menu for now but opens with `?area=pasaia`): the **lower Tagus** from Vila
-Franca de Xira to Cascais and Cabo Espichel, the **middle Tagus** (Vila Nova da Barquinha,
+`?area=tejo|leziria|ribatejo|medio|arcachon|aveiro|azores|madeira|oeste`; the choice is remembered; the Pasaia map is hidden from the menu for now but opens with `?area=pasaia`): the **lower Tagus** from Vila
+Franca de Xira to Cascais and Cabo Espichel, the Tagus upriver in two sections, the **Lezíria**
+(Vila Franca de Xira, Azambuja, Valada, Porto de Muge, Salvaterra de Magos, Santarém) and the
+**Ribatejo** (Santarém, Vale de Figueira, Azinhaga, Chamusca, Golegã, Vila Nova da Barquinha), the **middle Tagus** (Vila Nova da Barquinha,
 Tancos, the castle of Almourol on its island, Constância and Abrantes: a river 150-300 m wide,
 its map at 10 m), the **Bassin d'Arcachon** (home of the pinasse,
 with the Cap Ferret lighthouse, the Thiers and Eyrac piers and the huts on stilts), the **Ria

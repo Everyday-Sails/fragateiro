@@ -2,7 +2,7 @@
 // The maps themselves are built by scripts/fetch-map.mjs (areas in scripts/map-areas.mjs).
 import { DESTINATION_NAMES, EXTRA_PLACES } from './destinations';
 
-export type AreaId = 'tejo' | 'medio' | 'arcachon' | 'aveiro' | 'pasaia' | 'azores' | 'madeira' | 'oeste' | 'delos';
+export type AreaId = 'tejo' | 'leziria' | 'ribatejo' | 'medio' | 'arcachon' | 'aveiro' | 'pasaia' | 'azores' | 'madeira' | 'oeste' | 'delos';
 
 export interface AreaInfo {
   id: AreaId;
@@ -44,6 +44,26 @@ export const AREAS: Record<AreaId, AreaInfo> = {
       { name: 'Porto de Peniche', kind: 'town', lat: 39.3535, lon: -9.3765 },
       { name: 'Berlenga', kind: 'village', lat: 39.4158, lon: -9.5065 }, // the landing at the Carreiro do Mosteiro
     ],
+  },
+  // The Tagus upriver of Vila Franca, in two sections that join the Tagus map and the middle
+  // Tagus: the Lezíria (to Santarém) and the Ribatejo (from Santarém to Barquinha).
+  leziria: {
+    id: 'leziria',
+    ports: ['Vila Franca de Xira', 'Azambuja', 'Valada', 'Porto de Muge', 'Salvaterra de Magos', 'Santarém'],
+    boat: 'falua',
+    tagusExtras: false,
+    landDetail: 25,
+    extraPlaces: [],
+    start: { lat: 39.07981, lon: -8.75877 }, // the river off Valada
+  },
+  ribatejo: {
+    id: 'ribatejo',
+    ports: ['Santarém', 'Vale de Figueira', 'Pombalinho', 'Azinhaga', 'Chamusca', 'Golegã', 'Vila Nova da Barquinha'],
+    boat: 'canoa',
+    tagusExtras: false,
+    landDetail: 10,
+    extraPlaces: [],
+    start: { lat: 39.34267, lon: -8.51819 }, // the river off Azinhaga
   },
   medio: {
     id: 'medio',
