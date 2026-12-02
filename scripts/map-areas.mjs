@@ -134,6 +134,38 @@ export const AREAS = {
     },
   },
 
+  // The Tagus upriver of Vila Franca de Xira, in two sections that join the Tagus map and the
+  // middle Tagus (medio). The water is the river's own outlines (natural=water), as for medio.
+  // The Lezíria: Vila Franca de Xira, Azambuja, Valada, Salvaterra de Magos up to Santarém.
+  leziria: {
+    file: 'leziria',
+    inland: true,
+    bbox: { south: 38.93, west: -9.05, north: 39.27, east: -8.62 },
+    /** In the river off Valada. */
+    origin: { lat: 39.07, lon: -8.77 },
+    checks: {
+      land: { Santarém: [39.2367, -8.6859], Azambuja: [39.0702, -8.8682] },
+      water: {},
+      report: { 'Tagus at Vila Franca': [38.955, -8.985], 'off Valada': [39.075, -8.765], 'off Santarém': [39.226, -8.677] },
+    },
+  },
+
+  // The Ribatejo: from Santarém up past Golegã and Tancos to Vila Nova da Barquinha. A narrower
+  // river with sandbanks: 10 m cells.
+  ribatejo: {
+    file: 'ribatejo',
+    inland: true,
+    cell: 10,
+    bbox: { south: 39.2, west: -8.72, north: 39.48, east: -8.4 },
+    /** In the river above Santarém. */
+    origin: { lat: 39.3, lon: -8.56 },
+    checks: {
+      land: { 'Vila Nova da Barquinha': [39.4594, -8.4339] },
+      water: {},
+      report: { 'off Santarém': [39.226, -8.677], 'off Barquinha': [39.4555, -8.433] },
+    },
+  },
+
   // Delos in 88 BC: the holy island and free port, Rheneia across the strait to the west and
   // Mykonos to the north-east. The coastline is today's (OpenStreetMap); the sea stood a little
   // lower then, and the ancient harbour works are drawn in the game. `ancient`: no modern sea
