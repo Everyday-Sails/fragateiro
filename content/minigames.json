@@ -1,20 +1,281 @@
 {
-  "drills": [
-    {"id": "hold", "drill": "hold", "show": true, "boats": ["baleeiro"], "places": [{"area": "tejo", "from": "Lisboa"}], "seconds": 30},
-    {"id": "gybe", "drill": "gybe", "show": true, "boats": ["baleeiro"], "places": [{"area": "tejo", "from": "Lisboa"}], "turns": 2},
-    {"id": "tack", "drill": "tack", "show": true, "boats": ["baleeiro"], "places": [{"area": "tejo", "from": "Lisboa"}], "turns": 2},
-    {"id": "slalom", "drill": "slalom", "show": true, "boats": ["baleeiro"], "places": [{"area": "tejo", "from": "Lisboa"}], "turns": 4, "seconds": 120},
-    {"id": "anchor", "drill": "anchor", "show": true, "boats": ["baleeiro"], "places": [{"area": "tejo", "from": "Lisboa"}], "distance": 250}
-  ],
-  "drillRules": {"beamFromDeg": 70, "beamToDeg": 110, "capsizeHeelDeg": 30, "gybeSheetMax": 0.5, "stopSpeedKnots": 0.8},
-  "minigames": [
-    {"id": "downwind", "type": "run", "show": true, "boats": ["falua"], "places": [{"area": "tejo", "from": "Lisboa"}], "direction": "downwind", "distance": 800},
-    {"id": "upwind", "type": "run", "show": true, "boats": ["falua"], "places": [{"area": "tejo", "from": "Lisboa"}], "direction": "upwind", "distance": 800},
-    {"id": "passengers", "type": "transport", "show": true, "boats": ["catraio"], "places": [{"area": "tejo", "from": "Lisboa", "to": "Almada"}]},
-    {"id": "whales", "type": "whales", "show": true, "boats": ["baleeiro"], "places": [{"area": "azores", "from": "Horta"}]},
-    {"id": "seaweed", "type": "seaweed", "show": true, "boats": ["moliceiro"], "places": [{"area": "aveiro", "at": "Torreira"}], "count": 6},
-    {"id": "busy", "type": "transport", "show": true, "boats": ["fragata"], "places": [{"area": "tejo", "from": "Almada", "to": "Lisboa"}], "busy": true},
-    {"id": "fishing", "type": "fishing", "show": true, "boats": ["muleta"], "places": [{"area": "tejo", "at": "Seixal"}], "kg": 150},
-    {"id": "supplies", "type": "supply", "show": true, "boats": ["canoa"], "places": [{"area": "tejo", "from": "Trafaria", "meet": {"lat": 38.64, "lon": -9.3}}], "meetBoat": "muleta"}
-  ]
+ "drills": [
+  {
+   "id": "hold",
+   "drill": "hold",
+   "show": true,
+   "boats": [
+    "baleeiro"
+   ],
+   "places": [
+    {
+     "area": "tejo",
+     "from": "Lisboa"
+    }
+   ],
+   "seconds": 30
+  },
+  {
+   "id": "gybe",
+   "drill": "gybe",
+   "show": true,
+   "boats": [
+    "baleeiro"
+   ],
+   "places": [
+    {
+     "area": "tejo",
+     "from": "Lisboa"
+    }
+   ],
+   "turns": 2
+  },
+  {
+   "id": "tack",
+   "drill": "tack",
+   "show": true,
+   "boats": [
+    "baleeiro"
+   ],
+   "places": [
+    {
+     "area": "tejo",
+     "from": "Lisboa"
+    }
+   ],
+   "turns": 2
+  },
+  {
+   "id": "slalom",
+   "drill": "slalom",
+   "show": true,
+   "boats": [
+    "baleeiro"
+   ],
+   "places": [
+    {
+     "area": "tejo",
+     "from": "Lisboa"
+    }
+   ],
+   "turns": 4,
+   "seconds": 120
+  },
+  {
+   "id": "anchor",
+   "drill": "anchor",
+   "show": true,
+   "boats": [
+    "baleeiro"
+   ],
+   "places": [
+    {
+     "area": "tejo",
+     "from": "Lisboa"
+    }
+   ],
+   "distance": 250
+  },
+  {
+   "id": "anchorage",
+   "drill": "anchor",
+   "show": true,
+   "boats": [
+    "falua"
+   ],
+   "places": [
+    {
+     "area": "tejo",
+     "from": "Cacilhas",
+     "meet": {
+      "lat": 38.704,
+      "lon": -9.137
+     }
+    }
+   ],
+   "dropAnchor": true
+  }
+ ],
+ "drillRules": {
+  "beamFromDeg": 70,
+  "beamToDeg": 110,
+  "capsizeHeelDeg": 30,
+  "gybeSheetMax": 0.5,
+  "stopSpeedKnots": 0.8
+ },
+ "minigames": [
+  {
+   "id": "downwind",
+   "type": "run",
+   "show": true,
+   "boats": [
+    "falua"
+   ],
+   "places": [
+    {
+     "area": "tejo",
+     "from": "Lisboa"
+    }
+   ],
+   "direction": "downwind",
+   "distance": 800
+  },
+  {
+   "id": "upwind",
+   "type": "run",
+   "show": true,
+   "boats": [
+    "falua"
+   ],
+   "places": [
+    {
+     "area": "tejo",
+     "from": "Lisboa"
+    }
+   ],
+   "direction": "upwind",
+   "distance": 800
+  },
+  {
+   "id": "passengers",
+   "type": "transport",
+   "show": true,
+   "boats": [
+    "catraio"
+   ],
+   "places": [
+    {
+     "area": "tejo",
+     "from": "Lisboa",
+     "to": "Almada"
+    }
+   ]
+  },
+  {
+   "id": "whales",
+   "type": "whales",
+   "show": true,
+   "boats": [
+    "baleeiro"
+   ],
+   "places": [
+    {
+     "area": "azores",
+     "from": "Horta"
+    }
+   ]
+  },
+  {
+   "id": "seaweed",
+   "type": "seaweed",
+   "show": true,
+   "boats": [
+    "moliceiro"
+   ],
+   "places": [
+    {
+     "area": "aveiro",
+     "at": "Torreira"
+    }
+   ],
+   "count": 6
+  },
+  {
+   "id": "busy",
+   "type": "transport",
+   "show": true,
+   "boats": [
+    "fragata"
+   ],
+   "places": [
+    {
+     "area": "tejo",
+     "from": "Almada",
+     "to": "Lisboa"
+    }
+   ],
+   "busy": true
+  },
+  {
+   "id": "fishing",
+   "type": "fishing",
+   "show": true,
+   "boats": [
+    "muleta"
+   ],
+   "places": [
+    {
+     "area": "tejo",
+     "at": "Seixal"
+    }
+   ],
+   "kg": 150
+  },
+  {
+   "id": "supplies",
+   "type": "supply",
+   "show": true,
+   "boats": [
+    "canoa"
+   ],
+   "places": [
+    {
+     "area": "tejo",
+     "from": "Trafaria",
+     "meet": {
+      "lat": 38.64,
+      "lon": -9.3
+     }
+    }
+   ],
+   "meetBoat": "muleta"
+  },
+  {
+   "id": "supplies-lisbon",
+   "type": "supply",
+   "show": true,
+   "boats": [
+    "falua",
+    "catraio"
+   ],
+   "places": [
+    {
+     "area": "tejo",
+     "from": "Cacilhas",
+     "meet": {
+      "lat": 38.704,
+      "lon": -9.137
+     }
+    },
+    {
+     "area": "tejo",
+     "from": "Cais do Sodré",
+     "meet": {
+      "lat": 38.704,
+      "lon": -9.137
+     }
+    }
+   ],
+   "meetBoat": "fragata"
+  },
+  {
+   "id": "supplies-cascais",
+   "type": "supply",
+   "show": true,
+   "boats": [
+    "canoa"
+   ],
+   "places": [
+    {
+     "area": "tejo",
+     "from": "Cascais",
+     "meet": {
+      "lat": 38.6935,
+      "lon": -9.412
+     }
+    }
+   ],
+   "meetBoat": "muleta"
+  }
+ ]
 }

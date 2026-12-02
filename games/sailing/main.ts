@@ -595,6 +595,11 @@ async function startMission(m: Mission, l: Level): Promise<void> {
       else if (m.drill === 'slalom') {
         drillMarks = slalomBuoys(s0, dir, m.goals?.turns ?? 4);
         setOff(s0, dir, dir + 50 * deg, 1.5);
+      } else if (m.spot) {
+        // A fixed anchorage (off the Cais das Colunas): sail there from the port and drop the
+        // anchor on the spot, in the wind of the day.
+        teleport(from);
+        drillMarks = [toMapXY(mask.meta.origin, m.spot)];
       } else {
         // The anchor spot ahead on a beam reach: luff up into the wind to stop on it.
         const d = Math.min(m.distance ?? 250, length);
@@ -602,7 +607,7 @@ async function startMission(m: Mission, l: Level): Promise<void> {
         setOff(s0, dir - 90 * deg, dir, 1.5);
       }
       if (drillMarks.length) courseView.setCourse({ start: s0, buoys: drillMarks }, false);
-      drill = new Drill(m.drill, m.drill === 'anchor' ? drillMarks[0] : null, spec.length, m.goals, DRILL_RULES);
+      drill = new Drill(m.drill, m.drill === 'anchor' ? drillMarks[0] : null, spec.length, m.goals, DRILL_RULES, !!m.dropAnchor);
       run = new MissionRun(m, sim.state.time, null, null);
       hud.toast(t(`drill.${m.drill}.desc`));
     }
@@ -953,6 +958,7 @@ async function main(): Promise<void> {
           y: st.y,
           elapsed: st.time - run.startedAt,
           dt: gameDt,
+          anchorAt: anchorDown,
         });
         if (ev === 'tack' || ev === 'gybe') hud.toast(t(`drill.${ev}.ok`, { n: drill.turns }), 3);
         else if (ev === 'wildGybe') hud.toast(t('drill.wildGybe'));

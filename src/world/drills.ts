@@ -3,7 +3,8 @@
 //   2 Run and gybe: two controlled gybes (sheet hauled in as the stern crosses), no capsize.
 //   3 Run and tack: two controlled tacks, no capsize.
 //   4 Tack through the buoys: four tacks within 2:00.
-//   5 Anchor approach: stop within one boat length of the anchor spot.
+//   5 Anchor approach: stop within one boat length of the anchor spot (or, at a fixed
+//     anchorage, drop the anchor there: the anchor must lie within ANCHORAGE_RADIUS of it).
 // The numbers can be changed in content/minigames.json ("drills" and "drillRules"); the
 // constants here are the defaults. Plain TypeScript (no 3D), so the rules can be tested.
 
@@ -58,7 +59,12 @@ export interface DrillGoals {
 
 export type DrillStatus = 'on' | 'done' | 'failed';
 
+/** At a fixed anchorage, how near the spot the anchor must go down, m. */
+export const ANCHORAGE_RADIUS = 30;
+
 export interface DrillInput {
+  /** Where the anchor lies, if it is down. */
+  anchorAt?: { x: number; y: number } | null;
   /** True wind angle off the bow, degrees, -180..180 (sign: which side the wind comes from). */
   twaDeg: number;
   /** Heel, rad. */
@@ -103,6 +109,8 @@ export class Drill {
     readonly boatLength = 8,
     readonly goals: DrillGoals = {},
     readonly rules: DrillRules = DEFAULT_RULES,
+    /** The anchor must be dropped on the spot (a fixed anchorage), not just the boat stopped. */
+    readonly dropAnchor = false,
   ) {}
 
   /** Turns the drill asks for (0 for drills without turns). */
@@ -155,7 +163,10 @@ export class Drill {
       }
       case 'anchor': {
         const a = this.anchor!;
-        if (Math.hypot(a.x - i.x, a.y - i.y) <= this.boatLength && i.speed < R.stopSpeed) this.status = 'done';
+        if (this.dropAnchor) {
+          const d = i.anchorAt ? Math.hypot(a.x - i.anchorAt.x, a.y - i.anchorAt.y) : Infinity;
+          if (d <= Math.max(ANCHORAGE_RADIUS, 1.5 * this.boatLength)) this.status = 'done';
+        } else if (Math.hypot(a.x - i.x, a.y - i.y) <= this.boatLength && i.speed < R.stopSpeed) this.status = 'done';
         break;
       }
     }

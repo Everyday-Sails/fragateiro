@@ -5,7 +5,7 @@ export const DESTINATION_NAMES = [
   // The coast, from the west
   'Cascais', 'Oeiras', 'Trafaria', 'Cabo Espichel', 'Sesimbra', 'Setúbal',
   // The estuary
-  'Lisboa', 'Almada', 'Alfeite', 'Seixal', 'Amora', 'Barreiro', 'Alhos Vedros', 'Moita', 'Sarilhos Pequenos', 'Montijo', 'Ilha do Rato', 'Alcochete', 'Gaio-Rosário',
+  'Lisboa', 'Cais do Sodré', 'Cacilhas', 'Almada', 'Alfeite', 'Seixal', 'Amora', 'Barreiro', 'Alhos Vedros', 'Moita', 'Sarilhos Pequenos', 'Montijo', 'Ilha do Rato', 'Alcochete', 'Gaio-Rosário',
   // Upriver
   'Sacavém', 'Alverca do Ribatejo', 'Vila Franca de Xira',
 ];
@@ -16,6 +16,9 @@ export const DESTINATION_NAMES = [
  */
 export const EXTRA_PLACES: { name: string; kind: string; lat: number; lon: number }[] = [
   { name: 'Alfeite', kind: 'village', lat: 38.6575, lon: -9.1335 },
+  // The ferry piers on each side of the river.
+  { name: 'Cais do Sodré', kind: 'village', lat: 38.7055, lon: -9.1455 },
+  { name: 'Cacilhas', kind: 'village', lat: 38.6882, lon: -9.1482 },
   // A race mark (not a port) 2 km north of Sarilhos Pequenos.
   { name: 'Boia de Sarilhos', kind: 'mark', lat: 38.69913, lon: -8.98506 },
 ];

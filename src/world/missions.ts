@@ -27,7 +27,7 @@ export type Mission =
   | { id: string; kind: 'regatta'; title: string; boat: string; at: string; buoys: 2 | 3 }
   | { id: string; kind: 'fishing'; title: string; boat: string; at: string; targetKg: number }
   | { id: string; kind: 'free'; title: string; boat: string; from: string }
-  | { id: string; kind: 'drill'; title: string; boat: string; from: string; drill: DrillId; goals?: DrillGoals; distance?: number };
+  | { id: string; kind: 'drill'; title: string; boat: string; from: string; drill: DrillId; goals?: DrillGoals; distance?: number; spot?: { lat: number; lon: number }; dropAnchor?: boolean };
 
 /** The kinds of mission, as the menu shows them first. */
 export const MISSION_KINDS: { id: MissionKind; title: string; description: string }[] = [
@@ -228,6 +228,33 @@ export const SUPPLIES: Record<AreaId, SupplyInfo[]> = {
       meetBoat: 'muleta',
       boat: 'falua',
       description: t('supply.bugio.desc'),
+    },
+    {
+      id: 'colunas-cacilhas',
+      name: t('supply.colunasCacilhas'),
+      from: 'Cacilhas',
+      meet: { lat: 38.704, lon: -9.137 }, // at anchor off the Cais das Colunas
+      meetBoat: 'fragata',
+      boat: 'falua',
+      description: t('supply.colunasCacilhas.desc'),
+    },
+    {
+      id: 'colunas-sodre',
+      name: t('supply.colunasSodre'),
+      from: 'Cais do Sodré',
+      meet: { lat: 38.704, lon: -9.137 },
+      meetBoat: 'fragata',
+      boat: 'catraio',
+      description: t('supply.colunasSodre.desc'),
+    },
+    {
+      id: 'cascais-bay',
+      name: t('supply.cascais'),
+      from: 'Cascais',
+      meet: { lat: 38.6935, lon: -9.412 }, // at anchor in the bay of Cascais
+      meetBoat: 'muleta',
+      boat: 'canoa',
+      description: t('supply.cascais.desc'),
     },
   ],
   arcachon: [],
@@ -445,6 +472,8 @@ export interface DrillEntry extends EntryBase {
   turns?: number;
   /** Anchor: how far the anchor spot is, m. */
   distance?: number;
+  /** Anchor: the anchor must be dropped (L, or the anchor button) at the place's `meet`. */
+  dropAnchor?: boolean;
 }
 export interface GameEntry extends EntryBase {
   type: 'run' | 'transport' | 'whales' | 'seaweed' | 'fishing' | 'supply';
@@ -561,6 +590,9 @@ export const DRILLS: MiniGame[] = CONFIG.drills
       drill: d.drill,
       goals: { seconds: d.drill === 'hold' ? d.seconds : undefined, limit: d.drill === 'slalom' ? d.seconds : undefined, turns: d.turns },
       distance: d.distance,
+      // A fixed anchorage (the place's `meet`) instead of a spot ahead in open water.
+      spot: d.drill === 'anchor' ? p.meet : undefined,
+      dropAnchor: d.dropAnchor,
     })),
   );
 
