@@ -267,15 +267,6 @@ export const SUPPLIES: Record<AreaId, SupplyInfo[]> = {
       boat: 'catraio',
       description: t('supply.colunasSodre.desc'),
     },
-    {
-      id: 'cascais-bay',
-      name: t('supply.cascais'),
-      from: 'Cascais',
-      meet: { lat: 38.6935, lon: -9.412 }, // at anchor in the bay of Cascais
-      meetBoat: 'muleta',
-      boat: 'canoa',
-      description: t('supply.cascais.desc'),
-    },
   ],
   arcachon: [],
   aveiro: [],
