@@ -18,10 +18,10 @@ export const LEVELS: { id: Level; name: string; description: string }[] = [
 export type MissionKind = 'regatta' | 'transport' | 'cleanup' | 'supply' | 'whaling' | 'fishing' | 'free' | 'run' | 'seaweed' | 'drill';
 
 export type Mission =
-  | { id: string; kind: 'transport'; title: string; boat: string; from: string; to: string; busy?: boolean }
+  | { id: string; kind: 'transport'; title: string; boat: string; from: string; to: string; busy?: boolean; start?: { lat: number; lon: number } }
   | { id: string; kind: 'cleanup'; title: string; boat: string; at: string; count: number }
   | { id: string; kind: 'whaling'; title: string; boat: string; from: string; watch?: boolean }
-  | { id: string; kind: 'run'; title: string; boat: string; from: string; dir: 'downwind' | 'upwind'; distance: number }
+  | { id: string; kind: 'run'; title: string; boat: string; from: string; dir: 'downwind' | 'upwind'; distance: number; to?: string; start?: { lat: number; lon: number } }
   | { id: string; kind: 'seaweed'; title: string; boat: string; at: string; count: number }
   | { id: string; kind: 'supply'; title: string; boat: string; from: string; meet: { lat: number; lon: number }; meetBoat: string }
   | { id: string; kind: 'regatta'; title: string; boat: string; at: string; buoys: 2 | 3 }
@@ -422,7 +422,7 @@ export class MissionRun {
   get goalName(): string {
     const m = this.mission;
     if (m.kind === 'transport') return placeName(m.to);
-    if (m.kind === 'run') return t('goal.mark');
+    if (m.kind === 'run') return m.to ? placeName(m.to) : t('goal.mark');
     if (this.course) return this.next < this.course.buoys.length ? t('goal.buoy', { n: this.next + 1, total: this.course.buoys.length }) : t('goal.finish');
     return '';
   }
@@ -461,8 +461,10 @@ export interface GamePlace {
   at?: string;
   /** Transport: the port to sail to. */
   to?: string;
-  /** Supply run: where the boat lies at anchor. */
+  /** Supply run: where the boat lies at anchor (the anchorage, for anchoring). */
   meet?: { lat: number; lon: number };
+  /** Runs and transports: start here on the water instead of at `from` (e.g. off a port). */
+  start?: { lat: number; lon: number };
 }
 
 /** The museum's drills and mini-games, as the menu offers them. */
@@ -500,7 +502,7 @@ export interface DrillEntry extends EntryBase {
   dropAnchor?: boolean;
 }
 export interface GameEntry extends EntryBase {
-  type: 'run' | 'transport' | 'whales' | 'seaweed' | 'fishing' | 'supply';
+  type: 'run' | 'transport' | 'whales' | 'seaweed' | 'fishing' | 'supply' | 'anchor';
   direction?: 'downwind' | 'upwind';
   distance?: number;
   busy?: boolean;
@@ -522,10 +524,11 @@ const GAME_FIELDS: Record<GameEntry['type'], { place: (keyof GamePlace)[]; entry
   seaweed: { place: ['at'], entry: ['count'] },
   fishing: { place: ['at'], entry: ['kg'] },
   supply: { place: ['from', 'meet'], entry: ['meetBoat'] },
+  anchor: { place: ['from', 'meet'], entry: [] },
 };
 
 const boatsOf = (e: EntryBase): string[] => e.boats ?? (e.boat ? [e.boat] : []);
-const placesOf = (e: EntryBase): GamePlace[] => e.places ?? [{ area: e.area, from: e.from, at: e.at, to: e.to, meet: e.meet }];
+const placesOf = (e: EntryBase): GamePlace[] => e.places ?? [{ area: e.area, from: e.from, at: e.at, to: e.to, meet: e.meet, start: e.start }];
 
 /**
  * Mistakes in the drills and mini-games file, as sentences (empty when all is well): unknown
@@ -551,7 +554,7 @@ export function checkGames(cfg: GamesConfig, boats: string[], hasText: (key: str
         continue;
       }
       for (const k of need) if (p[k] === undefined) out.push(`${what} "${e.id}": a place in ${p.area} needs "${k}".`);
-      for (const k of ['from', 'at'] as const) if (p[k] !== undefined && !isPort(p.area, p[k]!)) out.push(`${what} "${e.id}": "${p[k]}" is not a port of ${p.area}.`);
+      for (const k of ['from', 'at', 'to'] as const) if (p[k] !== undefined && !isPort(p.area, p[k]!)) out.push(`${what} "${e.id}": "${p[k]}" is not a port of ${p.area}.`);
     }
     for (const k of [textKey, `${textKey}.desc`]) if (!hasText(k)) out.push(`${what} "${e.id}": no text "${k}" in content/texts/pt.txt.`);
   };
@@ -624,9 +627,10 @@ function gameMission(g: GameEntry, boat: string, p: GamePlace): Mission {
   const base = { id: missionId('mini', g, boat, p), title: t(`mini.${g.id}`), boat };
   switch (g.type) {
     case 'run':
-      return { ...base, kind: 'run', from: p.from!, dir: g.direction ?? 'downwind', distance: g.distance ?? getEdition().runDistance };
+      // With `to`: from one port (or a `start` on the water) to another, the wind along the way.
+      return { ...base, kind: 'run', from: p.from!, dir: g.direction ?? 'downwind', distance: g.distance ?? getEdition().runDistance, to: p.to, start: p.start };
     case 'transport':
-      return { ...base, kind: 'transport', from: p.from!, to: p.to!, busy: g.busy };
+      return { ...base, kind: 'transport', from: p.from!, to: p.to!, busy: g.busy, start: p.start };
     case 'whales':
       return { ...base, kind: 'whaling', from: p.from!, watch: true };
     case 'seaweed':
@@ -635,6 +639,9 @@ function gameMission(g: GameEntry, boat: string, p: GamePlace): Mission {
       return { ...base, kind: 'fishing', at: p.at!, targetKg: g.kg ?? FISHING_TARGET_KG };
     case 'supply':
       return { ...base, kind: 'supply', from: p.from!, meet: p.meet!, meetBoat: g.meetBoat! };
+    case 'anchor':
+      // Sail from the port to the anchorage (`meet`) and drop the anchor there.
+      return { ...base, kind: 'drill', from: p.from!, drill: 'anchor', spot: p.meet!, dropAnchor: true };
   }
 }
 

@@ -75,25 +75,6 @@
     }
    ],
    "distance": 250
-  },
-  {
-   "id": "anchorage",
-   "drill": "anchor",
-   "show": true,
-   "boats": [
-    "falua"
-   ],
-   "places": [
-    {
-     "area": "tejo",
-     "from": "Cacilhas",
-     "meet": {
-      "lat": 38.704,
-      "lon": -9.137
-     }
-    }
-   ],
-   "dropAnchor": true
   }
  ],
  "drillRules": {
@@ -113,8 +94,9 @@
    ],
    "places": [
     {
-     "area": "tejo",
-     "from": "Lisboa"
+     "area": "leziria",
+     "from": "Porto de Muge",
+     "to": "Valada"
     }
    ],
    "direction": "downwind",
@@ -129,8 +111,13 @@
    ],
    "places": [
     {
-     "area": "tejo",
-     "from": "Lisboa"
+     "area": "leziria",
+     "from": "Valada",
+     "to": "Santarém",
+     "start": {
+      "lat": 39.2104,
+      "lon": -8.67754
+     }
     }
    ],
    "direction": "upwind",
@@ -152,35 +139,6 @@
    ]
   },
   {
-   "id": "whales",
-   "type": "whales",
-   "show": true,
-   "boats": [
-    "baleeiro"
-   ],
-   "places": [
-    {
-     "area": "azores",
-     "from": "Horta"
-    }
-   ]
-  },
-  {
-   "id": "seaweed",
-   "type": "seaweed",
-   "show": true,
-   "boats": [
-    "moliceiro"
-   ],
-   "places": [
-    {
-     "area": "aveiro",
-     "at": "Torreira"
-    }
-   ],
-   "count": 6
-  },
-  {
    "id": "busy",
    "type": "transport",
    "show": true,
@@ -190,11 +148,33 @@
    "places": [
     {
      "area": "tejo",
-     "from": "Almada",
-     "to": "Lisboa"
+     "from": "Barreiro",
+     "to": "Moita",
+     "start": {
+      "lat": 38.65945,
+      "lon": -9.0032
+     }
     }
    ],
    "busy": true
+  },
+  {
+   "id": "anchorage",
+   "type": "anchor",
+   "show": true,
+   "boats": [
+    "fragata"
+   ],
+   "places": [
+    {
+     "area": "tejo",
+     "from": "Cacilhas",
+     "meet": {
+      "lat": 38.704,
+      "lon": -9.137
+     }
+    }
+   ]
   },
   {
    "id": "fishing",
@@ -259,23 +239,33 @@
    "meetBoat": "fragata"
   },
   {
-   "id": "supplies-cascais",
-   "type": "supply",
+   "id": "whales",
+   "type": "whales",
    "show": true,
    "boats": [
-    "canoa"
+    "baleeiro"
    ],
    "places": [
     {
-     "area": "tejo",
-     "from": "Cascais",
-     "meet": {
-      "lat": 38.6935,
-      "lon": -9.412
-     }
+     "area": "azores",
+     "from": "Horta"
+    }
+   ]
+  },
+  {
+   "id": "seaweed",
+   "type": "seaweed",
+   "show": true,
+   "boats": [
+    "moliceiro"
+   ],
+   "places": [
+    {
+     "area": "aveiro",
+     "at": "Torreira"
     }
    ],
-   "meetBoat": "muleta"
+   "count": 6
   }
  ]
 }
