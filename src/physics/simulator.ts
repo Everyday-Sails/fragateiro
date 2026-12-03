@@ -188,10 +188,9 @@ export class SailboatSim {
    * The wind's velocity (where it blows TO) relative to the water at the boat, east and
    * north, m/s: the wind over the ground less the current.
    */
-  private airOverWater(): [number, number] {
+  private airOverWater(c = this.current.at(this.state.x, this.state.y)): [number, number] {
     const s = this.state;
     const wind = this.wind.at(s.time, s.x, s.y);
-    const c = this.current.at(s.x, s.y);
     return [-wind.speed * Math.sin(wind.from) - c.east, -wind.speed * Math.cos(wind.from) - c.north];
   }
 
@@ -209,8 +208,8 @@ export class SailboatSim {
     const sinH = Math.sin(s.heading);
     const cosH = Math.cos(s.heading);
     // Air velocity over the water (where the wind blows TO), world frame, then boat frame.
-    const [we, wn] = this.airOverWater();
     const stream = this.current.at(s.x, s.y);
+    const [we, wn] = this.airOverWater(stream);
     const wf = we * sinH + wn * cosH;
     const ws = we * cosH - wn * sinH;
 

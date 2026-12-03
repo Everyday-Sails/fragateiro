@@ -556,8 +556,10 @@ async function startMission(m: Mission, l: Level): Promise<void> {
       if (m.busy && traffic) {
         // Busy waters: a crowd of the river's boats, strong gusts and the wind swinging.
         busy = true;
+        // The area's own boats (or, where it has none, the one being sailed).
         const local = BOATS.filter((b) => (b.home ?? 'tejo') === AREA.id);
-        traffic.addCrowd(Array.from({ length: 12 }, (_, i) => local[i % local.length]), sim.state);
+        const crowd = local.length ? local : [spec];
+        traffic.addCrowd(Array.from({ length: 12 }, (_, i) => crowd[i % crowd.length]), sim.state);
         wind.gust = 0.45;
         wind.shiftDeg = 35;
         hud.toast(t('busy.toast'));

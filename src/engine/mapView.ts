@@ -445,7 +445,9 @@ export function createMapView(scene: Scene, mask: LandMask, skyColor: Color3, su
 
   // Narrow rivers need finer land near the camera, or the banks' triangles cover the water.
   const DETAIL = AREA.landDetail ?? 50; // m between vertices in the detailed tiles
-  const TILE = DETAIL < 50 ? 1000 : 4000; // m
+  // Smaller tiles for finer detail (so a detailed tile stays light), but not smaller than needed:
+  // every tile with land is a mesh of its own, and a big map in small tiles is thousands.
+  const TILE = DETAIL < 20 ? 1000 : DETAIL < 50 ? 2000 : 4000; // m
   const NEAR = DETAIL < 50 ? 2500 : 6000; // m: detailed tiles within this distance of the camera
   const makeTile = (cx: number, cz: number, subdivisions: number): Mesh => {
     const t = MeshBuilder.CreateGround('land', { width: TILE, height: TILE, subdivisions, updatable: true }, scene);

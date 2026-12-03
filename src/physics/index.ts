@@ -7,7 +7,6 @@ export * from './wind';
 export * from './current';
 export * from './simulator';
 export * from './polar';
-export * from './autotrim';
 export { FALUA } from './boats/falua';
 export { MULETA } from './boats/muleta';
 export { FRAGATA } from './boats/fragata';
