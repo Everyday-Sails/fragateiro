@@ -7,6 +7,8 @@ import {
   PINASSE,
   MOLICEIRO,
   RABELO,
+  VARINO,
+  AGUAACIMA,
   BALEEIRO,
   BAC,
   FALUA,
@@ -67,6 +69,8 @@ for (const [boat, mode] of [
   [PINASSE, 'sailing'],
   [MOLICEIRO, 'sailing'],
   [RABELO, 'sailing'],
+  [VARINO, 'sailing'],
+  [AGUAACIMA, 'sailing'],
   [BALEEIRO, 'sailing'],
   [BAC, 'sailing'],
 ] as const) {
@@ -93,8 +97,9 @@ for (const [boat, mode] of [
 
     it('sheet setting: in when close-hauled, half-way on a beam reach, out when running', () => {
       expect(p45.bestSheet).toBeLessThanOrEqual(0.2);
-      // (The slider covers boom angles 20-80°: 0.2 is already a boom at 32°.)
-      expect(p90.bestSheet).toBeGreaterThanOrEqual(0.2);
+      // (The slider covers boom angles 20-80°: 0.2 is already a boom at 32°.) A square sail's
+      // yard cannot be braced closer than about 35°: on a beam reach it is best hauled right in.
+      if (boat.sails.some((x) => x.minAngle < 30)) expect(p90.bestSheet).toBeGreaterThanOrEqual(0.2);
       expect(p90.bestSheet).toBeLessThan(0.8);
       expect(p180.bestSheet).toBeGreaterThanOrEqual(0.8);
     });
@@ -164,7 +169,7 @@ describe('rudder with balanced sails', () => {
 
 describe('in irons', () => {
   it('a boat stopped head to wind only creeps backwards (under 1 kn after 40 s)', () => {
-    for (const boat of [FALUA, MULETA, FRAGATA, CATRAIO, CANOA, PINASSE, MOLICEIRO, RABELO, BALEEIRO, BAC]) {
+    for (const boat of [FALUA, MULETA, FRAGATA, CATRAIO, CANOA, PINASSE, MOLICEIRO, RABELO, BALEEIRO, BAC, VARINO, AGUAACIMA]) {
       const sim = new SailboatSim(boat, new SteadyWind(0, WIND), { heading: 0, u: 0.5 });
       sim.controls.mode = boat.modes[0].id;
       for (let i = 0; i < 40 * 30; i++) sim.step(1 / 30);
@@ -176,7 +181,7 @@ describe('in irons', () => {
 describe('tacking', () => {
   // Close-hauled with the wind 50° on the starboard bow, then hard rudder towards the wind:
   // the boat must carry its way through the wind onto the other tack.
-  for (const boat of [FALUA, MULETA, FRAGATA, CATRAIO, CANOA, PINASSE, MOLICEIRO, RABELO]) {
+  for (const boat of [FALUA, MULETA, FRAGATA, CATRAIO, CANOA, PINASSE, MOLICEIRO, RABELO, VARINO, AGUAACIMA]) {
     // A square-rigged boat wears round (turns through downwind) instead: not tested here.
     if (boat.sails.every((x) => x.minAngle >= 30)) continue;
     it(`${boat.name} can tack`, () => {

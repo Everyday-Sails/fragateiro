@@ -40,6 +40,15 @@ import madeiraJson from '../assets/map/madeira.json';
 import oesteMask from '../assets/map/oeste-mask.png?url';
 import oesteHeight from '../assets/map/oeste-height.png?url';
 import oesteJson from '../assets/map/oeste.json';
+import leziriaMask from '../assets/map/leziria-mask.png?url';
+import leziriaHeight from '../assets/map/leziria-height.png?url';
+import leziriaJson from '../assets/map/leziria.json';
+import ribatejoMask from '../assets/map/ribatejo-mask.png?url';
+import ribatejoHeight from '../assets/map/ribatejo-height.png?url';
+import ribatejoJson from '../assets/map/ribatejo.json';
+import delosMask from '../assets/map/delos-mask.png?url';
+import delosHeight from '../assets/map/delos-height.png?url';
+import delosJson from '../assets/map/delos.json';
 import medioMask from '../assets/map/medio-mask.png?url';
 import medioHeight from '../assets/map/medio-height.png?url';
 import medioJson from '../assets/map/medio.json';
@@ -75,6 +84,9 @@ const FILES: Record<AreaId, { meta: unknown; mask: string; height: string }> = {
   azores: { meta: azoresJson, mask: azoresMask, height: azoresHeight },
   madeira: { meta: madeiraJson, mask: madeiraMask, height: madeiraHeight },
   oeste: { meta: oesteJson, mask: oesteMask, height: oesteHeight },
+  leziria: { meta: leziriaJson, mask: leziriaMask, height: leziriaHeight },
+  ribatejo: { meta: ribatejoJson, mask: ribatejoMask, height: ribatejoHeight },
+  delos: { meta: delosJson, mask: delosMask, height: delosHeight },
   medio: { meta: medioJson, mask: medioMask, height: medioHeight },
 };
 const AREA = getArea();

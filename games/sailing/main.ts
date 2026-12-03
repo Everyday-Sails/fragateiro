@@ -12,6 +12,7 @@ import { ForceArrows } from '../../src/engine/forceArrows';
 import { Input } from '../../src/engine/input';
 import { TouchControls, isTouchDevice } from '../../src/engine/touchControls';
 import { graphicsSettings, loadGraphicsLevel, saveGraphicsLevel, type GraphicsLevel } from '../../src/engine/graphics';
+import { GamepadInput, PAD, activateFocus, moveFocus, type PadState } from '../../src/ui/gamepad';
 import { createMapView, loadCurrent, loadMapMask, type MapView } from '../../src/engine/mapView';
 import { getArea, toMapXY } from '../../src/world/area';
 import { getEdition } from '../../src/world/edition';
@@ -63,13 +64,16 @@ const arrows = new ForceArrows(scene);
 const netView = new NetView(scene);
 const windView = new WindView(scene);
 const sound = new Sound();
+const pad = new GamepadInput();
 const birds = new Birds(scene);
 const input = new Input();
 
 const wind = new GustyWind(0, 12 * 0.514444, 0, 0); // 12 knots
 let gusty = false;
 const views = new Map<string, BoatView>();
-let spec: BoatSpec = BOATS.find((b) => b.id === AREA.boat) ?? BOATS[0];
+/** The boats of this area's age: today's boats, or the ships of antiquity (Delos). */
+const AREA_BOATS = BOATS.filter((b) => (b.era === 'ancient') === !!AREA.ancient);
+let spec: BoatSpec = AREA_BOATS.find((b) => b.id === AREA.boat) ?? AREA_BOATS[0];
 let sim = new SailboatSim(spec, wind, { heading: START_HEADING });
 let view: BoatView;
 let mask: LandMask;
@@ -94,7 +98,7 @@ let timeScale = EDITION.timeScale;
 /** Difficulty: easy trims the sails automatically; hard turns off the balanced sails and
  * the help with tacking that comes with them. */
 let level: Level = loadLevel();
-let mission: Mission = makeMission('free', 'Lisboa', BOATS[0].id, BOATS);
+let mission: Mission = makeMission('free', 'Lisboa', AREA_BOATS[0].id, AREA_BOATS);
 /** The shoals of the fishing ground, during a fishing trip. */
 let fishing: FishingGround | null = null;
 /** Clean-up: the rubbish to pick up. */
@@ -135,7 +139,7 @@ const ARRIVAL_RADIUS = 150; // m
 let paused = false;
 let time = 0;
 
-const hud = new SailingHud(document.getElementById('hud')!, BOATS, {
+const hud = new SailingHud(document.getElementById('hud')!, AREA_BOATS, {
   onBoat: (id) => void switchBoat(id),
   onMode: (id) => setMode(id),
   onSheet: (g, v) => (sim.controls.sheets[g] = v),
@@ -225,7 +229,7 @@ function loadView(id: string): Promise<BoatView> {
 }
 
 /** The boat last asked for (may still be loading). */
-let wanted = BOATS[0].id;
+let wanted = AREA_BOATS[0].id;
 
 async function switchBoat(id: string): Promise<void> {
   if (requiredBoat && id !== requiredBoat) return;
@@ -327,6 +331,7 @@ function stepWithLand(dt: number): void {
     aground = false;
     return;
   }
+  if (!aground) pad.rumble(); // a bump on the controller as she touches
   aground = true;
   Object.assign(s, before, { u: 0, v: 0, r: 0 });
   const turn = sim.controls.rudder * PUSH_OFF_RATE * dt;
@@ -337,8 +342,8 @@ input.onPress('KeyM', cycleMode);
 input.onPress('KeyL', () => toggleAnchor());
 input.onPress('KeyB', () => {
   if (requiredBoat) return;
-  const i = BOATS.findIndex((b) => b.id === wanted);
-  void switchBoat(BOATS[(i + 1) % BOATS.length].id);
+  const i = AREA_BOATS.findIndex((b) => b.id === wanted);
+  void switchBoat(AREA_BOATS[(i + 1) % AREA_BOATS.length].id);
 });
 input.onPress('KeyP', () => (paused = !paused));
 input.onPress('KeyJ', () => hud.toggleSettings());
@@ -356,10 +361,13 @@ input.onPress('KeyF', () => {
   hud.setForces(arrows.visible);
 });
 
+/** The game controller this frame (null without one). */
+let padNow: PadState | null = null;
+
 function applyInput(dt: number): void {
   const c = sim.controls;
-  const left = input.held('KeyA', 'ArrowLeft');
-  const right = input.held('KeyD', 'ArrowRight');
+  const left = input.held('KeyA', 'ArrowLeft') || !!padNow?.held(PAD.Left);
+  const right = input.held('KeyD', 'ArrowRight') || !!padNow?.held(PAD.Right);
   if (touch.rudder !== null) c.rudder = touch.rudder;
   else if (left !== right) c.rudder = Math.max(-1, Math.min(1, c.rudder + (right ? 1 : -1) * RUDDER_RATE * dt));
   else c.rudder -= Math.sign(c.rudder) * Math.min(Math.abs(c.rudder), RUDDER_RETURN * dt);
@@ -371,11 +379,59 @@ function applyInput(dt: number): void {
   }
   const haul = input.held('KeyW', 'ArrowUp');
   const ease = input.held('KeyS', 'ArrowDown');
-  if (haul !== ease) {
+  // The controller's right stick: up hauls in, down eases out, faster the further it goes.
+  const stick = padNow?.ry ?? 0;
+  const rate = haul !== ease ? (ease ? 1 : -1) : stick;
+  if (rate) {
     for (const g of groupsInMode(spec, c.mode)) {
-      c.sheets[g] = Math.max(0, Math.min(1, (c.sheets[g] ?? 0.5) + (ease ? 1 : -1) * SHEET_RATE * dt));
+      c.sheets[g] = Math.max(0, Math.min(1, (c.sheets[g] ?? 0.5) + rate * SHEET_RATE * dt));
     }
   }
+}
+
+/**
+ * The game controller, once a frame. In the menus and the settings panel the D-pad (or the
+ * left stick) moves between the buttons, A presses, B goes back. Sailing: the D-pad steers,
+ * the right stick works the sheets, the left stick zooms (up and down) and changes the view
+ * (left and right); A drops or weighs the anchor, B stops the game, X changes mode (the net),
+ * Y the boat, Menu pauses, View opens the settings.
+ */
+function readPad(dt: number): void {
+  padNow = pad.poll();
+  const p = padNow;
+  if (!p) return;
+  const ui = menu.open ? menu.element : hud.settingsOpen ? hud.settingsPanel : null;
+  if (ui) {
+    padNow = null; // no steering while in a menu
+    const dx = (p.pressed(PAD.Right) ? 1 : 0) - (p.pressed(PAD.Left) ? 1 : 0) || p.flickX;
+    const dy = (p.pressed(PAD.Down) ? 1 : 0) - (p.pressed(PAD.Up) ? 1 : 0) || p.flickY;
+    if (dx || dy) moveFocus(ui, dx, dy);
+    if (p.pressed(PAD.A)) activateFocus(ui);
+    if (p.pressed(PAD.B)) {
+      if (ui === hud.settingsPanel) hud.toggleSettings(false);
+      else ui.querySelector<HTMLElement>('[data-back]')?.click();
+    }
+    if (p.pressed(PAD.View) && ui === hud.settingsPanel) hud.toggleSettings(false);
+    return;
+  }
+  if (p.ly) cameraRig.setDistance(cameraRig.distance * Math.exp(p.ly * 1.5 * dt));
+  if (p.flickX) {
+    const views = CAMERA_VIEWS.map((v) => v.id);
+    const i = views.indexOf(cameraRig.view);
+    cameraRig.setView(views[(i + p.flickX + views.length) % views.length]);
+  }
+  if (p.pressed(PAD.A)) toggleAnchor();
+  if (p.pressed(PAD.B)) {
+    paused = true;
+    menu.show();
+  }
+  if (p.pressed(PAD.X)) cycleMode();
+  if (p.pressed(PAD.Y) && !requiredBoat) {
+    const i = AREA_BOATS.findIndex((b) => b.id === wanted);
+    void switchBoat(AREA_BOATS[(i + 1) % AREA_BOATS.length].id);
+  }
+  if (p.pressed(PAD.Menu)) paused = !paused;
+  if (p.pressed(PAD.View)) hud.toggleSettings(true);
 }
 
 const courseView = new CourseView(scene);
@@ -423,7 +479,7 @@ function anchorBoat(id: string, x: number, y: number): void {
     else v.dispose();
   });
 }
-const menu = new MissionMenu(document.getElementById('hud')!, BOATS, readBest, (m, l) => void startMission(m, l), level);
+const menu = new MissionMenu(document.getElementById('hud')!, AREA_BOATS, readBest, (m, l) => void startMission(m, l), level);
 
 function loadLevel(): Level {
   try {
@@ -539,6 +595,11 @@ async function startMission(m: Mission, l: Level): Promise<void> {
       else if (m.drill === 'slalom') {
         drillMarks = slalomBuoys(s0, dir, m.goals?.turns ?? 4);
         setOff(s0, dir, dir + 50 * deg, 1.5);
+      } else if (m.spot) {
+        // A fixed anchorage (off the Cais das Colunas): sail there from the port and drop the
+        // anchor on the spot, in the wind of the day.
+        teleport(from);
+        drillMarks = [toMapXY(mask.meta.origin, m.spot)];
       } else {
         // The anchor spot ahead on a beam reach: luff up into the wind to stop on it.
         const d = Math.min(m.distance ?? 250, length);
@@ -546,7 +607,7 @@ async function startMission(m: Mission, l: Level): Promise<void> {
         setOff(s0, dir - 90 * deg, dir, 1.5);
       }
       if (drillMarks.length) courseView.setCourse({ start: s0, buoys: drillMarks }, false);
-      drill = new Drill(m.drill, m.drill === 'anchor' ? drillMarks[0] : null, spec.length, m.goals, DRILL_RULES);
+      drill = new Drill(m.drill, m.drill === 'anchor' ? drillMarks[0] : null, spec.length, m.goals, DRILL_RULES, !!m.dropAnchor);
       run = new MissionRun(m, sim.state.time, null, null);
       hud.toast(t(`drill.${m.drill}.desc`));
     }
@@ -871,6 +932,7 @@ async function main(): Promise<void> {
 
   engine.runRenderLoop(() => {
     const dt = Math.min(engine.getDeltaTime() / 1000, 0.1);
+    readPad(dt);
     if (!paused) {
       applyInput(dt);
       sim.controls.balanced = level !== 'hard';
@@ -896,6 +958,7 @@ async function main(): Promise<void> {
           y: st.y,
           elapsed: st.time - run.startedAt,
           dt: gameDt,
+          anchorAt: anchorDown,
         });
         if (ev === 'tack' || ev === 'gybe') hud.toast(t(`drill.${ev}.ok`, { n: drill.turns }), 3);
         else if (ev === 'wildGybe') hud.toast(t('drill.wildGybe'));

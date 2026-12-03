@@ -27,7 +27,7 @@ export type Mission =
   | { id: string; kind: 'regatta'; title: string; boat: string; at: string; buoys: 2 | 3 }
   | { id: string; kind: 'fishing'; title: string; boat: string; at: string; targetKg: number }
   | { id: string; kind: 'free'; title: string; boat: string; from: string }
-  | { id: string; kind: 'drill'; title: string; boat: string; from: string; drill: DrillId; goals?: DrillGoals; distance?: number };
+  | { id: string; kind: 'drill'; title: string; boat: string; from: string; drill: DrillId; goals?: DrillGoals; distance?: number; spot?: { lat: number; lon: number }; dropAnchor?: boolean };
 
 /** The kinds of mission, as the menu shows them first. */
 export const MISSION_KINDS: { id: MissionKind; title: string; description: string }[] = [
@@ -180,6 +180,32 @@ export const AREA_MISSIONS: Record<AreaId, { courses: RegattaCourse[]; routes: R
     ],
     grounds: [],
   },
+  leziria: {
+    courses: [],
+    routes: [
+      { id: 'vfx-azambuja', from: 'Vila Franca de Xira', to: 'Azambuja', boat: 'falua', description: t('route.vfx-azambuja') },
+      { id: 'salvaterra-valada', from: 'Salvaterra de Magos', to: 'Valada', boat: 'canoa', description: t('route.salvaterra-valada') },
+      { id: 'valada-santarem', from: 'Valada', to: 'Santarém', boat: 'falua', description: t('route.valada-santarem') },
+    ],
+    grounds: [],
+  },
+  ribatejo: {
+    courses: [],
+    routes: [
+      { id: 'santarem-vfigueira', from: 'Santarém', to: 'Vale de Figueira', boat: 'canoa', description: t('route.santarem-vfigueira') },
+      { id: 'azinhaga-chamusca', from: 'Azinhaga', to: 'Chamusca', boat: 'canoa', description: t('route.azinhaga-chamusca') },
+      { id: 'golega-barquinha', from: 'Golegã', to: 'Vila Nova da Barquinha', boat: 'canoa', description: t('route.golega-barquinha') },
+    ],
+    grounds: [],
+  },
+  delos: {
+    courses: [],
+    routes: [
+      { id: 'mykonos-delos', from: 'Mykonos', to: 'Delos', boat: 'laurons', description: t('route.mykonos-delos') },
+      { id: 'delos-rheneia', from: 'Delos', to: 'Rheneia', boat: 'laurons', description: t('route.delos-rheneia') },
+    ],
+    grounds: [],
+  },
   medio: {
     courses: [],
     routes: [
@@ -194,6 +220,9 @@ export const AREA_MISSIONS: Record<AreaId, { courses: RegattaCourse[]; routes: R
 /** Clean-ups: rubbish to pick up off a port, in every area. */
 export const CLEANUPS: Record<AreaId, CleanupInfo[]> = {
   oeste: [{ id: 'clean-peniche', name: t('cleanup.peniche'), at: 'Porto de Peniche' }],
+  delos: [],
+  leziria: [],
+  ribatejo: [],
   medio: [{ id: 'clean-constancia', name: t('cleanup.constancia'), at: 'Constância' }],
   tejo: [
     { id: 'clean-lisboa', name: t('cleanup.lisboa'), at: 'Lisboa' },
@@ -220,6 +249,33 @@ export const SUPPLIES: Record<AreaId, SupplyInfo[]> = {
       boat: 'falua',
       description: t('supply.bugio.desc'),
     },
+    {
+      id: 'colunas-cacilhas',
+      name: t('supply.colunasCacilhas'),
+      from: 'Cacilhas',
+      meet: { lat: 38.704, lon: -9.137 }, // at anchor off the Cais das Colunas
+      meetBoat: 'fragata',
+      boat: 'falua',
+      description: t('supply.colunasCacilhas.desc'),
+    },
+    {
+      id: 'colunas-sodre',
+      name: t('supply.colunasSodre'),
+      from: 'Cais do Sodré',
+      meet: { lat: 38.704, lon: -9.137 },
+      meetBoat: 'fragata',
+      boat: 'catraio',
+      description: t('supply.colunasSodre.desc'),
+    },
+    {
+      id: 'cascais-bay',
+      name: t('supply.cascais'),
+      from: 'Cascais',
+      meet: { lat: 38.6935, lon: -9.412 }, // at anchor in the bay of Cascais
+      meetBoat: 'muleta',
+      boat: 'canoa',
+      description: t('supply.cascais.desc'),
+    },
   ],
   arcachon: [],
   aveiro: [],
@@ -227,6 +283,9 @@ export const SUPPLIES: Record<AreaId, SupplyInfo[]> = {
   azores: [],
   madeira: [],
   oeste: [],
+  delos: [],
+  leziria: [],
+  ribatejo: [],
 };
 
 /** Whaling: the ports a whale hunt can start from (the Azores only). */
@@ -239,6 +298,9 @@ export const WHALING: Record<AreaId, string[]> = {
   azores: ['Horta', 'Madalena', 'São Roque do Pico', 'Velas'],
   madeira: [],
   oeste: [],
+  delos: [],
+  leziria: [],
+  ribatejo: [],
 };
 
 /** The missions of the area open now. */
@@ -434,6 +496,8 @@ export interface DrillEntry extends EntryBase {
   turns?: number;
   /** Anchor: how far the anchor spot is, m. */
   distance?: number;
+  /** Anchor: the anchor must be dropped (L, or the anchor button) at the place's `meet`. */
+  dropAnchor?: boolean;
 }
 export interface GameEntry extends EntryBase {
   type: 'run' | 'transport' | 'whales' | 'seaweed' | 'fishing' | 'supply';
@@ -550,6 +614,9 @@ export const DRILLS: MiniGame[] = CONFIG.drills
       drill: d.drill,
       goals: { seconds: d.drill === 'hold' ? d.seconds : undefined, limit: d.drill === 'slalom' ? d.seconds : undefined, turns: d.turns },
       distance: d.distance,
+      // A fixed anchorage (the place's `meet`) instead of a spot ahead in open water.
+      spot: d.drill === 'anchor' ? p.meet : undefined,
+      dropAnchor: d.dropAnchor,
     })),
   );
 

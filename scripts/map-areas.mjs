@@ -133,6 +133,57 @@ export const AREAS = {
       report: { 'by Almourol': [39.4595, -8.385], 'off Constância': [39.4715, -8.338], 'off Barquinha': [39.4555, -8.433] },
     },
   },
+
+  // The Tagus upriver of Vila Franca de Xira, in two sections that join the Tagus map and the
+  // middle Tagus (medio). The water is the river's own outlines (natural=water), as for medio.
+  // The Lezíria: Vila Franca de Xira, Azambuja, Valada, Salvaterra de Magos up to Santarém.
+  leziria: {
+    file: 'leziria',
+    inland: true,
+    bbox: { south: 38.93, west: -9.05, north: 39.27, east: -8.62 },
+    /** In the river off Valada. */
+    origin: { lat: 39.07, lon: -8.77 },
+    checks: {
+      land: { Santarém: [39.2367, -8.6859], Azambuja: [39.0702, -8.8682] },
+      water: {},
+      report: { 'Tagus at Vila Franca': [38.955, -8.985], 'off Valada': [39.075, -8.765], 'off Santarém': [39.226, -8.677] },
+    },
+  },
+
+  // The Ribatejo: from Santarém up past Golegã and Tancos to Vila Nova da Barquinha. A narrower
+  // river with sandbanks: 10 m cells.
+  ribatejo: {
+    file: 'ribatejo',
+    inland: true,
+    cell: 10,
+    bbox: { south: 39.2, west: -8.72, north: 39.48, east: -8.4 },
+    /** In the river above Santarém. */
+    origin: { lat: 39.3, lon: -8.56 },
+    checks: {
+      land: { 'Vila Nova da Barquinha': [39.4594, -8.4339] },
+      water: {},
+      report: { 'off Santarém': [39.226, -8.677], 'off Barquinha': [39.4555, -8.433] },
+    },
+  },
+
+  // Delos in 88 BC: the holy island and free port, Rheneia across the strait to the west and
+  // Mykonos to the north-east. The coastline is today's (OpenStreetMap); the sea stood a little
+  // lower then, and the ancient harbour works are drawn in the game. `ancient`: no modern sea
+  // marks or place names (the game names the ancient places).
+  delos: {
+    file: 'delos',
+    ancient: true,
+    bbox: { south: 37.35, west: 25.19, north: 37.47, east: 25.36 },
+    /** Mid-strait between Delos and Rheneia. */
+    origin: { lat: 37.4, lon: 25.255 },
+    /** Flood-fill start: open sea south-east of Delos. */
+    seed: { lat: 37.36, lon: 25.33 },
+    checks: {
+      land: {},
+      water: { 'south-east of Delos': [37.36, 25.33] },
+      report: { 'Delos (middle)': [37.396, 25.268], 'Rheneia (middle)': [37.39, 25.225], 'Mykonos town': [37.4467, 25.3289], 'the strait, north': [37.41, 25.25] },
+    },
+  },
 };
 
 /** The area named by `--area` on the command line (default: the Tagus). */

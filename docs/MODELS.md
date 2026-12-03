@@ -13,6 +13,7 @@ The boats come from the MiraroTejo project (the lighter versions made for the vi
 | Moliceiro (Aveiro) | Meshy, cut by `scripts/cut-model.mjs` with `scripts/boats/moliceiro-meshy.mjs` (51 MB; the flag dropped, the hull narrowed from 4.4 to 2.5 m) | `src/assets/models/moliceiro.glb` | 2.4 MB |
 | Barco rabelo (Douro) | Meshy, cut with `scripts/boats/rabelo-meshy.mjs` (70 MB; bow towards +x; the square sail is modelled across the boat: `restAngle: π/2` in `boatVisuals.ts`; the espadela is the rudder) | `src/assets/models/rabelo.glb` | 2.8 MB |
 | Bote baleeiro (Azores) | Meshy, cut with `scripts/boats/baleeiro-meshy.mjs` (59 MB; hull narrowed from 3.1 to 2 m) | `src/assets/models/baleeiro.glb` | 2.4 MB |
+| Navis oneraria (Delos, 88 BC) | Our own model, `scripts/generate-boat.mjs` with `scripts/boats/laurons.mjs`: a Roman merchant ship of the Laurons 2 type, sized as the Trier reconstruction *Bissula* (15.8 m, 5.1 m beam, 100 m² square sail, two steering oars, the swan's-neck sternpost) | `src/assets/models/laurons.glb` | 0.5 MB |
 | Bac à voile (Arcachon) | Meshy, cut with `scripts/boats/bac-meshy.mjs` (45 MB; hull widened from 2.6 to 3.5 m) | `src/assets/models/bac.glb` | 2.3 MB |
 
 The SingraroTejo versions (184 MB and 290 MB) are too heavy for the web.
@@ -41,6 +42,11 @@ Parts of a mesh can also be moved into a node of their own (same material and te
 node scripts/split-part.mjs canoa.glb canoa.glb Vela Vela_deck "y < 1.3"
 # The Fragata's hanging anchor and its chain over the bow, hidden while the anchor is down
 node scripts/split-part.mjs fragata.glb fragata.glb correntes.002 Ancora "x > 890 && y < 268"
+# The Moliceiro's forestay (it ran into the sail's mesh), a fitting at its foot and a piece
+# of the stern
+node scripts/split-part.mjs moliceiro.glb moliceiro.glb Vela Vela_estai "y > 0.8 && y < 11.5 && Math.abs(x - (-4.33 + 0.521 * (y - 3))) < 0.2"
+node scripts/split-part.mjs moliceiro.glb moliceiro.glb Vela Vela_proa "x < -4.4 && y < 1.45"
+node scripts/split-part.mjs moliceiro.glb moliceiro.glb Vela Vela_popa "x > 7.3 && x < 7.8 && y < 1.3"
 ```
 
 ### The anchor

@@ -34,6 +34,7 @@ of the file. Each entry:
 | `id` | its name; the title and description are the texts `drill.<id>` / `mini.<id>` (and `.desc`) |
 | `show` | `false` hides it from the menu |
 | `boats` | the boats it can be played with: `falua`, `muleta`, `fragata`, `catraio`, `canoa`, `pinasse`, `moliceiro`, `baleeiro`, `bac` (the first one's picture is on the card) |
+| `dropAnchor` | (anchor drill) `true`: the anchor must be dropped (L, or the anchor button) within 30 m of the place's `meet`, a fixed anchorage, e.g. off the Cais das Colunas |
 | `places` | where it can be played: each place is an `area` (`tejo`, `medio`, `arcachon`, `aveiro`, `azores`, `madeira`) and its port(s), `from` / `at` (and `to`, `meet`), written as in the menu's port list |
 
 When there is more than one boat or place, the game picks one of each at random every time
