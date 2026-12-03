@@ -122,7 +122,11 @@ const mask = (await import('sharp')).default;
 const { data, info } = await mask(new URL(`../src/assets/map/${AREA.file}-mask.png`, import.meta.url).pathname).raw().toBuffer({ resolveWithObject: true });
 let onWater = 0;
 let onLand = 0;
-for (let i = 0; i < W * H; i++) if (flats[i]) (data[i * info.channels] >= 128 ? onWater++ : onLand++);
+for (let i = 0; i < W * H; i++) {
+  if (!flats[i]) continue;
+  if (data[i * info.channels] >= 128) onWater++;
+  else onLand++;
+}
 const km2 = (c) => ((c * CELL * CELL) / 1e6).toFixed(1);
 console.log(`${n} flats: ${km2(onWater)} km² on the map's water, ${km2(onLand)} km² on its land`);
 
