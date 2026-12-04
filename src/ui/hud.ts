@@ -114,6 +114,7 @@ export class SailingHud {
   private fishBtn!: HTMLButtonElement;
   private anchorBtn!: HTMLButtonElement;
   private currentRow!: HTMLLabelElement;
+  private lastReadout = '';
   private tideRow!: HTMLLabelElement;
   private readonly rudderBar = el('div', 'rudder-bar');
   private readonly rudderNeedle = el('div', 'rudder-needle');
@@ -717,13 +718,18 @@ export class SailingHud {
       streamKn >= 0.1
         ? `<dt>${t('ro.current')}</dt><dd>${streamKn.toFixed(1)} kn <span class="stream-arrow" style="display:inline-block;transform:rotate(${streamTo.toFixed(0)}deg)">↑</span> ${streamTo.toFixed(0)}°</dd>`
         : '';
-    this.readout.innerHTML = `
+    const readout = `
       <div class="big">${toKnots(Math.hypot(state.u, state.v)).toFixed(1)}<small> kn</small>${drift}</div>
       <div class="tscale" title="${t('ro.timeTitle')}">${this.timeScale === 1 ? t('ro.realTime') : t('ro.timeX', { n: this.timeScale })}${this.elapsed !== null ? ` · ${clock(this.elapsed)}` : ''}</div>
       <dl>
         <dt>${t('ro.heading')}</dt><dd>${heading.toFixed(0)}°</dd>
         <dt>${t('ro.pointOfSail')}</dt><dd>${pointOfSail}${twa >= 36 ? `, ${tack}` : ''}</dd>${streamRow}
       </dl>`;
+    // Only when it changes: rewriting the HTML every frame costs a layout each time.
+    if (readout !== this.lastReadout) {
+      this.readout.innerHTML = readout;
+      this.lastReadout = readout;
+    }
     this.compassBoat.setAttribute('transform', `rotate(${heading})`);
     this.compassWind.setAttribute('transform', `rotate(${rad2deg(wind.from)})`);
     // The apparent wind, as felt on board: from the boat's heading plus its angle.

@@ -101,7 +101,8 @@ checks that all three have the same keys); use `t('key')` in code and `data-i18n
 ```bash
 npm install
 npm run dev        # open the URL it prints
-npm test           # physics tests
+npm test           # tests (physics, maps, missions, texts)
+npm run lint       # ESLint (JavaScript and TypeScript rules; eslint.config.js)
 npm run build      # static site in dist/
 npm run polar      # print speed polars for every boat and mode (tuning aid)
 npm run study      # physics study: fixed situations, forces logged (docs/physics-study/)

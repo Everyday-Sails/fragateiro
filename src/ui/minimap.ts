@@ -18,6 +18,7 @@ export class Minimap {
   private whole = false;
   /** Key to the symbols, under the chart. */
   private readonly legend = document.createElement('div');
+  private lastLegend = '';
   /** The part of the world shown now: north-west corner and size, m. */
   private view = { x: 0, y: 0, w: 1, h: 1 };
 
@@ -165,7 +166,7 @@ export class Minimap {
         ctx.stroke();
       }
     }
-    this.legend.innerHTML =
+    const legend =
       `<span class="lg-me">▲</span> ${t('legend.you')}` +
       (others.length ? ` · <span class="lg-boat">●</span> ${t('legend.boats')}` : '') +
       (marks.length
@@ -176,6 +177,10 @@ export class Minimap {
             : ` · <span class="lg-buoy">○</span> ${t('legend.buoys')}`
         : '') +
       (target ? ` · <span class="lg-target">○</span> ${t('legend.target')}` : '');
+    if (legend !== this.lastLegend) {
+      this.legend.innerHTML = legend;
+      this.lastLegend = legend;
+    }
     if (target) {
       const [tx, ty] = this.toPx(target.x, target.y);
       ctx.strokeStyle = '#e3a33b';

@@ -9,8 +9,8 @@
 // (wetland=tidalflat, natural=mud, natural=shoal; salt marsh is left as it is). Data ©
 // OpenStreetMap contributors (ODbL).
 
+import { pngRGB as png } from './png.mjs';
 import { readFileSync, writeFileSync } from 'node:fs';
-import { deflateSync } from 'node:zlib';
 import { areaFromArgs } from './map-areas.mjs';
 
 const AREA = areaFromArgs();
@@ -122,37 +122,16 @@ const mask = (await import('sharp')).default;
 const { data, info } = await mask(new URL(`../src/assets/map/${AREA.file}-mask.png`, import.meta.url).pathname).raw().toBuffer({ resolveWithObject: true });
 let onWater = 0;
 let onLand = 0;
-for (let i = 0; i < W * H; i++) if (flats[i]) (data[i * info.channels] >= 128 ? onWater++ : onLand++);
+for (let i = 0; i < W * H; i++) {
+  if (!flats[i]) continue;
+  if (data[i * info.channels] >= 128) onWater++;
+  else onLand++;
+}
 const km2 = (c) => ((c * CELL * CELL) / 1e6).toFixed(1);
 console.log(`${n} flats: ${km2(onWater)} km² on the map's water, ${km2(onLand)} km² on its land`);
 
-function png(width, height, gray) {
-  const table = Array.from({ length: 256 }, (_, m) => {
-    let c = m;
-    for (let j = 0; j < 8; j++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
-    return c >>> 0;
-  });
-  const crc = (buf) => {
-    let c = 0xffffffff;
-    for (const x of buf) c = table[(c ^ x) & 0xff] ^ (c >>> 8);
-    return (c ^ 0xffffffff) >>> 0;
-  };
-  const chunk = (type, d) => {
-    const len = Buffer.alloc(4);
-    len.writeUInt32BE(d.length);
-    const td = Buffer.concat([Buffer.from(type), d]);
-    const c = Buffer.alloc(4);
-    c.writeUInt32BE(crc(td));
-    return Buffer.concat([len, td, c]);
-  };
-  const ihdr = Buffer.alloc(13);
-  ihdr.writeUInt32BE(width, 0);
-  ihdr.writeUInt32BE(height, 4);
-  ihdr[8] = 8;
-  ihdr[9] = 2;
-  const raw = Buffer.alloc((width * 3 + 1) * height);
-  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) raw[y * (width * 3 + 1) + 1 + x * 3] = gray[y * width + x];
-  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ihdr), chunk('IDAT', deflateSync(raw, { level: 9 })), chunk('IEND', Buffer.alloc(0))]);
-}
-writeFileSync(new URL(`../src/assets/map/${AREA.file}-flats.png`, import.meta.url), png(W, H, flats));
+// Red channel only (the game reads R).
+const rgb = Buffer.alloc(W * H * 3);
+for (let i = 0; i < W * H; i++) rgb[i * 3] = flats[i];
+writeFileSync(new URL(`../src/assets/map/${AREA.file}-flats.png`, import.meta.url), png(W, H, rgb));
 console.log(`wrote ${AREA.file}-flats.png (${W} x ${H})`);

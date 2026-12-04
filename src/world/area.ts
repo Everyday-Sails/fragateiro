@@ -52,7 +52,6 @@ export const AREAS: Record<AreaId, AreaInfo> = {
     ports: ['Vila Franca de Xira', 'Azambuja', 'Valada', 'Porto de Muge', 'Salvaterra de Magos', 'Santarém'],
     boat: 'falua',
     tagusExtras: false,
-    landDetail: 25,
     extraPlaces: [],
     start: { lat: 39.07981, lon: -8.75877 }, // the river off Valada
   },
@@ -61,7 +60,7 @@ export const AREAS: Record<AreaId, AreaInfo> = {
     ports: ['Santarém', 'Vale de Figueira', 'Pombalinho', 'Azinhaga', 'Chamusca', 'Golegã', 'Vila Nova da Barquinha'],
     boat: 'canoa',
     tagusExtras: false,
-    landDetail: 10,
+    landDetail: 25, // a narrower river: finer banks near the camera
     extraPlaces: [],
     start: { lat: 39.34267, lon: -8.51819 }, // the river off Azinhaga
   },

@@ -550,12 +550,16 @@ async function startMission(m: Mission, l: Level): Promise<void> {
     const to = placeTarget(m.to);
     if (from && to) {
       teleport(from);
+      // A start out on the water (a little before the destination), pointing towards it.
+      if (m.start) startOnWater(toMapXY(mask.meta.origin, m.start), to);
       run = new MissionRun(m, sim.state.time, null, { x: to.x, y: to.y });
       if (m.busy && traffic) {
         // Busy waters: a crowd of the river's boats, strong gusts and the wind swinging.
         busy = true;
+        // The area's own boats (or, where it has none, the one being sailed).
         const local = BOATS.filter((b) => (b.home ?? 'tejo') === AREA.id);
-        traffic.addCrowd(Array.from({ length: 12 }, (_, i) => local[i % local.length]), sim.state);
+        const crowd = local.length ? local : [spec];
+        traffic.addCrowd(Array.from({ length: 12 }, (_, i) => crowd[i % crowd.length]), sim.state);
         wind.gust = 0.45;
         wind.shiftDeg = 35;
         hud.toast(t('busy.toast'));
@@ -574,7 +578,19 @@ async function startMission(m: Mission, l: Level): Promise<void> {
     // Downwind or upwind to a mark: the wind is set along the longest open stretch of water
     // from the start, so the run is clear of the shore.
     const from = destinations.find((d) => d.name === m.from);
-    if (from) {
+    const to = m.to ? placeTarget(m.to) : null;
+    if (from && to) {
+      // From a port (or a point on the water) to another port: the wind blows along the way,
+      // from the start (downwind) or from the destination (upwind).
+      teleport(from);
+      const s0 = m.start ? toMapXY(mask.meta.origin, m.start) : { x: from.x, y: from.y };
+      const dir = Math.atan2(to.x - s0.x, to.y - s0.y);
+      const windFrom = m.dir === 'downwind' ? dir + Math.PI : dir;
+      wind.fromDeg = ((((windFrom * 180) / Math.PI) % 360) + 360) % 360;
+      hud.setWindFrom(wind.fromDeg);
+      startOnWater(s0, to);
+      run = new MissionRun(m, sim.state.time, null, { x: to.x, y: to.y });
+    } else if (from) {
       const { s0, dir, length } = openStretch(from, m.distance);
       const d = Math.min(m.distance, length);
       const mark = { x: s0.x + Math.sin(dir) * d, y: s0.y + Math.cos(dir) * d };
@@ -609,7 +625,7 @@ async function startMission(m: Mission, l: Level): Promise<void> {
       if (drillMarks.length) courseView.setCourse({ start: s0, buoys: drillMarks }, false);
       drill = new Drill(m.drill, m.drill === 'anchor' ? drillMarks[0] : null, spec.length, m.goals, DRILL_RULES, !!m.dropAnchor);
       run = new MissionRun(m, sim.state.time, null, null);
-      hud.toast(t(`drill.${m.drill}.desc`));
+      hud.toast(m.dropAnchor ? t('anchorage.toast') : t(`drill.${m.drill}.desc`));
     }
   } else if (m.kind === 'seaweed') {
     const at = destinations.find((d) => d.name === m.at);
@@ -710,6 +726,21 @@ function setOff(p: { x: number; y: number }, windFrom: number, heading: number, 
   hud.setWindFrom(wind.fromDeg);
   weighAnchor();
   sim = new SailboatSim(spec, wind, { x: p.x, y: p.y, heading, u, time: sim.state.time });
+  sim.controls.mode = spec.modes[0].id;
+  aground = false;
+  camera.target.set(p.x, camera.target.y, p.y);
+}
+
+/**
+ * Put the boat (with some way on) at a point on the water, pointing towards `toward` or, if
+ * that is too close to the wind or the shore, the nearest heading that is sailable.
+ */
+function startOnWater(p: { x: number; y: number }, toward: { x: number; y: number }): void {
+  weighAnchor();
+  const t0 = sim.state.time;
+  const windFrom = wind.at(t0, p.x, p.y).from;
+  const heading = sailableHeading(mask, p.x, p.y, Math.atan2(toward.x - p.x, toward.y - p.y), windFrom, spec.length);
+  sim = new SailboatSim(spec, wind, { x: p.x, y: p.y, heading, u: 1.2, time: t0 });
   sim.controls.mode = spec.modes[0].id;
   aground = false;
   camera.target.set(p.x, camera.target.y, p.y);

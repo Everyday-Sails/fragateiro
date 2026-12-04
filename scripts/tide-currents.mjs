@@ -17,8 +17,8 @@
 // Output: src/assets/map/tagus-current.png (R, G = east, north speed, 128 = still, 127 = the
 // top speed in tagus-current.json; B = 255 in water) and tagus-current.json (grid and scale).
 
+import { pngRGB as png } from './png.mjs';
 import { readFileSync, writeFileSync } from 'node:fs';
-import { deflateSync } from 'node:zlib';
 import sharp from 'sharp';
 
 const MAP = new URL('../src/assets/map/', import.meta.url);
@@ -256,34 +256,6 @@ sample('off Alcochete', 38.75, -8.98);
 sample('off Seixal', 38.655, -9.1);
 sample('off Cascais', 38.68, -9.42);
 
-function png(width, height, data) {
-  const table = Array.from({ length: 256 }, (_, m) => {
-    let c = m;
-    for (let j = 0; j < 8; j++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
-    return c >>> 0;
-  });
-  const crc = (buf) => {
-    let c = 0xffffffff;
-    for (const x of buf) c = table[(c ^ x) & 0xff] ^ (c >>> 8);
-    return (c ^ 0xffffffff) >>> 0;
-  };
-  const chunk = (type, d) => {
-    const len = Buffer.alloc(4);
-    len.writeUInt32BE(d.length);
-    const td = Buffer.concat([Buffer.from(type), d]);
-    const c = Buffer.alloc(4);
-    c.writeUInt32BE(crc(td));
-    return Buffer.concat([len, td, c]);
-  };
-  const ihdr = Buffer.alloc(13);
-  ihdr.writeUInt32BE(width, 0);
-  ihdr.writeUInt32BE(height, 4);
-  ihdr[8] = 8;
-  ihdr[9] = 2;
-  const raw = Buffer.alloc((width * 3 + 1) * height);
-  for (let y = 0; y < height; y++) data.copy(raw, y * (width * 3 + 1) + 1, y * width * 3, (y + 1) * width * 3);
-  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ihdr), chunk('IDAT', deflateSync(raw, { level: 9 })), chunk('IEND', Buffer.alloc(0))]);
-}
 writeFileSync(new URL('tagus-current.png', MAP), png(W, H, rgb));
 writeFileSync(
   new URL('tagus-current.json', MAP),

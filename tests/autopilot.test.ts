@@ -37,7 +37,7 @@ describe('autopilot', () => {
   it('beats upwind by tacking', () => {
     const sim = new SailboatSim(FALUA, wind, { heading: 1, u: 1.5 });
     const pilot: Pilot = { wx: 0, wy: 8000, tack: 1, nextTack: 120, lastTack: 0 };
-    let sides = new Set<number>();
+    const sides = new Set<number>();
     for (let i = 0; i < 6; i++) {
       sail(sim, pilot, mask, 0, 100);
       sides.add(pilot.tack);
