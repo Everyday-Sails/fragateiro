@@ -829,18 +829,44 @@ function netSweep() {
   return { a: world(mid + span / 2, side * 13), b: world(mid - span / 2, side * 13), sway: s.v, surge: s.u };
 }
 
-/** Hills: never let the camera end up inside the land (lift it over the slope instead). */
-function keepCameraAboveGround(): void {
-  if (!terrain) return;
+/**
+ * Keep the view clear: the camera never ends up inside the land, and when a hill, a tree or a
+ * house stands between it and the boat, it rises (looking down more steeply) until the boat
+ * is in view again. When nothing is in the way the rig brings it back to the chosen height.
+ */
+function keepCameraClear(): void {
   camera.getViewMatrix(true); // refresh the camera position after the rig moved it
-  const p = camera.position;
-  const ground = mask.isWater(p.x, p.z) ? 0 : Math.max(0, terrain.heightAt(p.x, p.z));
-  const minY = ground + 3;
-  if (p.y >= minY) return;
-  // Arc-rotate camera: height above the target = radius * cos(beta).
-  const c = Math.min(1, Math.max(-1, (minY - camera.target.y) / camera.radius));
-  camera.beta = Math.max(0.05, Math.min(camera.beta, Math.acos(c)));
+  const t = camera.target;
+  const r = camera.radius;
+  const sa = Math.sin(camera.alpha);
+  const ca = Math.cos(camera.alpha);
+  /** The tallest thing at a point: the land (over the water: nothing) or a tree or a house. */
+  const solid = (x: number, z: number) => {
+    const ground = terrain && !mask.isWater(x, z) ? Math.max(0, terrain.heightAt(x, z)) : 0;
+    return Math.max(ground, mapView?.obstacleTop(x, z) ?? 0);
+  };
+  /** Is the line from the boat to the camera at this beta clear (a margin over everything)? */
+  const clear = (beta: number) => {
+    const ex = r * ca * Math.sin(beta);
+    const ey = r * Math.cos(beta);
+    const ez = r * sa * Math.sin(beta);
+    // The camera itself 3 m above whatever is under it; the line from 10 m out, every 4 m.
+    if (t.y + ey < solid(t.x + ex, t.z + ez) + 3) return false;
+    for (let d = 10; d < r; d += 4) {
+      const f = d / r;
+      if (t.y + ey * f < solid(t.x + ex * f, t.z + ez * f) + 1) return false;
+    }
+    return true;
+  };
+  if (clear(camera.beta)) return;
+  // Rise in steps until clear (or nearly overhead).
+  let beta = camera.beta;
+  while (beta > MIN_CLEAR_BETA && !clear(beta)) beta -= 0.04;
+  camera.beta = Math.max(MIN_CLEAR_BETA, beta);
 }
+
+/** The highest the camera rises to see over things (beta from the vertical, rad: about 75°). */
+const MIN_CLEAR_BETA = 0.25;
 
 /**
  * Collisions with the other boats: both are pushed apart and slowed; during a mission each
@@ -1189,7 +1215,7 @@ async function main(): Promise<void> {
       }
     }
     cameraRig.update(s.x, s.y, s.heading, dt);
-    keepCameraAboveGround();
+    keepCameraClear();
     windView.update(camera.target, w, timeScale, paused ? 0 : dt);
     const still = paused ? 0 : dt;
     sky.update(still * timeScale, w.from, w.speed);

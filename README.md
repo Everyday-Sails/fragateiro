@@ -120,7 +120,7 @@ Node 22 or newer.
 | Change boat (free sailing) | B | boat buttons (settings panel) |
 | Show forces | F | checkbox |
 | Camera view: behind, ahead, port, starboard, top, free | 1–6 (C = behind) | camera buttons |
-| Camera distance and height | mouse wheel | sliders, or pinch with two fingers |
+| Camera distance and height (the camera rises by itself over hills, trees and houses that would hide the boat) | mouse wheel | sliders, or pinch with two fingers |
 | Orbit freely | drag the view with the mouse (switches to *free*) | |
 | Move to a place, in free sailing (21 ports, from Cascais, Sesimbra and Setúbal to Vila Franca de Xira, including the Alfeite naval base) | T (next place) | click it on the minimap |
 | Minimap: 15 km around the boat, or the whole map | | button under the minimap |

@@ -18,9 +18,17 @@ export interface CoverGrid {
 
 /** Side of the squares, m. */
 export const TILE = 500;
+/** Cells of the obstacle height map, m (for keeping the camera's view clear). */
+const CELL = 10;
+const CELLS = TILE / CELL;
+
+/** Mark an obstacle: everything within `r` of (x, z) is at least `top` metres high. */
+export type MarkObstacle = (x: number, z: number, r: number, top: number) => void;
 
 export abstract class Scatter {
   private readonly tiles = new Map<string, Float32Array[]>();
+  /** The tallest thing in each 10 m cell of each square (0: nothing). */
+  private readonly tops = new Map<string, Float32Array>();
   private lastKey = '';
   /** Drawn within this distance of the camera, m (0: not at all). */
   private range: number;
@@ -35,8 +43,19 @@ export abstract class Scatter {
     this.range = range;
   }
 
-  /** The instance matrices of one square, one list per mesh. */
-  protected abstract build(ti: number, tj: number, rand: () => number): number[][];
+  /** The instance matrices of one square, one list per mesh; obstacles marked with `mark`. */
+  protected abstract build(ti: number, tj: number, rand: () => number, mark: MarkObstacle): number[][];
+
+  /** Height of the tallest tree or house at a world point, m (0: none, or not drawn here). */
+  topAt(x: number, z: number): number {
+    const ti = Math.floor(x / TILE);
+    const tj = Math.floor(z / TILE);
+    const grid = this.tops.get(`${ti},${tj}`);
+    if (!grid) return 0;
+    const c = Math.floor((x - ti * TILE) / CELL);
+    const r = Math.floor((z - tj * TILE) / CELL);
+    return grid[r * CELLS + c] ?? 0;
+  }
 
   /** Share (0..1) of a cover layer at a world point (nearest cell). */
   protected share(layer: Uint8Array, x: number, y: number): number {
@@ -63,6 +82,7 @@ export abstract class Scatter {
     this.lastKey = '';
     if (!range) {
       this.tiles.clear();
+      this.tops.clear();
       for (const m of this.meshes) m.setEnabled(false);
     }
   }
@@ -87,9 +107,24 @@ export abstract class Scatter {
         if (Math.hypot(nx - p.x, nz - p.z) > this.range) continue;
         const k = `${i},${j}`;
         wanted.add(k);
-        if (!this.tiles.has(k)) this.tiles.set(k, this.build(i, j, seeded(i * 73856093 ^ j * 19349663)).map((l) => Float32Array.from(l)));
+        if (!this.tiles.has(k)) {
+          const grid = new Float32Array(CELLS * CELLS);
+          const mark: MarkObstacle = (x, z, r, top) => {
+            const c0 = Math.max(0, Math.floor((x - r - i * TILE) / CELL));
+            const c1 = Math.min(CELLS - 1, Math.floor((x + r - i * TILE) / CELL));
+            const r0 = Math.max(0, Math.floor((z - r - j * TILE) / CELL));
+            const r1 = Math.min(CELLS - 1, Math.floor((z + r - j * TILE) / CELL));
+            for (let rr = r0; rr <= r1; rr++) for (let cc = c0; cc <= c1; cc++) grid[rr * CELLS + cc] = Math.max(grid[rr * CELLS + cc], top);
+          };
+          this.tiles.set(k, this.build(i, j, seeded(i * 73856093 ^ j * 19349663), mark).map((l) => Float32Array.from(l)));
+          this.tops.set(k, grid);
+        }
       }
-    for (const k of this.tiles.keys()) if (!wanted.has(k)) this.tiles.delete(k);
+    for (const k of this.tiles.keys())
+      if (!wanted.has(k)) {
+        this.tiles.delete(k);
+        this.tops.delete(k);
+      }
     this.meshes.forEach((mesh, part) => {
       const list = [...this.tiles.values()].map((t) => t[part]);
       const all = new Float32Array(list.reduce((sum, a) => sum + a.length, 0));

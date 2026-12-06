@@ -10,7 +10,7 @@
 import { Color3, MeshBuilder, VertexData, Mesh, type Scene } from '@babylonjs/core';
 import type { LandMask } from '../world/landMask';
 import type { Terrain } from '../world/terrain';
-import { Scatter, TILE, pushInstance, type CoverGrid } from './scatter';
+import { Scatter, TILE, pushInstance, type CoverGrid, type MarkObstacle } from './scatter';
 import { finish, paint } from './trees';
 
 /** Spacing of the plots along a street, m. */
@@ -35,7 +35,7 @@ export class Houses extends Scatter {
     super([houseMesh(scene), blockMesh(scene)], cover, mask, terrain, range);
   }
 
-  protected build(ti: number, tj: number, rand: () => number): number[][] {
+  protected build(ti: number, tj: number, rand: () => number, mark: MarkObstacle): number[][] {
     const houses: number[] = [];
     const blocks: number[] = [];
     const x0 = ti * TILE;
@@ -75,11 +75,13 @@ export class Houses extends Scatter {
               const floors = 4 + Math.floor(rand() * 5);
               const tall = floors * 3;
               const base = this.terrain ? Math.max(0, h - tall * 0.5) : 0;
+              mark(x, y, PLOT * 0.6, base + tall);
               pushInstance(blocks, x, base, y, PLOT * (0.85 + rand() * 0.15), tall, PLOT * (0.7 + rand() * 0.2), yaw);
             } else {
               // A house of one or two floors.
               const tall = rand() < 0.6 ? 3.2 : 6.2;
               const base = this.terrain ? Math.max(0, h - tall * 0.5) : 0;
+              mark(x, y, PLOT * 0.5, base + tall * 1.15); // with the roof
               pushInstance(houses, x, base, y, PLOT * (0.6 + rand() * 0.25), tall, PLOT * (0.5 + rand() * 0.2), yaw);
             }
           }

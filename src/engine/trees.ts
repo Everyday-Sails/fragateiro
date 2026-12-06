@@ -9,7 +9,7 @@
 import { Color3, Mesh, MeshBuilder, StandardMaterial, type Scene } from '@babylonjs/core';
 import type { LandMask } from '../world/landMask';
 import type { Terrain } from '../world/terrain';
-import { Scatter, TILE, pushInstance, type CoverGrid } from './scatter';
+import { Scatter, TILE, pushInstance, type CoverGrid, type MarkObstacle } from './scatter';
 
 /** Spacing of the candidate spots in a full wood, m. */
 const SPACING = 16;
@@ -21,7 +21,7 @@ export class Trees extends Scatter {
     super([treeMesh(scene, 'tree-pine', true), treeMesh(scene, 'tree-broad', false)], cover, mask, terrain, range);
   }
 
-  protected build(ti: number, tj: number, rand: () => number): number[][] {
+  protected build(ti: number, tj: number, rand: () => number, mark: MarkObstacle): number[][] {
     const pine: number[] = [];
     const broad: number[] = [];
     for (let b = 0; b < TILE / SPACING; b++)
@@ -38,6 +38,7 @@ export class Trees extends Scatter {
         const tall = (isPine ? 11 : 13) * size;
         // Sink the tree into the canopy surface, leaving its crown showing.
         const base = this.terrain ? Math.max(0, h - tall * 0.55) : 0;
+        mark(x, y, (isPine ? 4.5 : 3.5) * size, base + tall);
         pushInstance(isPine ? pine : broad, x, base, y, size * (0.9 + rand() * 0.2), size, size * (0.9 + rand() * 0.2), rand() * Math.PI * 2, (rand() - 0.5) * 0.08, (rand() - 0.5) * 0.08);
       }
     return [pine, broad];

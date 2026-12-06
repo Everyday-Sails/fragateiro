@@ -406,6 +406,8 @@ export interface MapView {
   /** Trees and houses drawn now (for checks). */
   readonly treeCount: number;
   readonly houseCount: number;
+  /** Height of the tallest tree or house drawn at a world point (x east, z north), m. */
+  obstacleTop(x: number, z: number): number;
   /** How far out trees and houses are drawn, m (0: none): the graphics setting. */
   setDetail(treeRange: number, houseRange: number): void;
 }
@@ -575,6 +577,9 @@ export function createMapView(scene: Scene, mask: LandMask, skyColor: Color3, su
     },
     get houseCount() {
       return houses?.count ?? 0;
+    },
+    obstacleTop(x, z) {
+      return Math.max(trees?.topAt(x, z) ?? 0, houses?.topAt(x, z) ?? 0);
     },
     setDetail(treeRange, houseRange) {
       ranges = { trees: treeRange, houses: houseRange };
