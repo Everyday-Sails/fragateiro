@@ -6,6 +6,11 @@
 //
 // The heights are a surface model, already lifted by the buildings, so each one is sunk a
 // little into it.
+//
+// In a past age (Delos, 88 BC; scripts/ancient-cover.mjs) the town is Hellenistic: houses of
+// one or two floors in rough stone, washed with lime, round a court open to the sky (the
+// richer ones), or small with a low tiled roof; no blocks of flats. Today's surface has no
+// ancient buildings in it, so they stand on the ground.
 
 import { Color3, MeshBuilder, VertexData, Mesh, type Scene } from '@babylonjs/core';
 import type { LandMask } from '../world/landMask';
@@ -31,8 +36,9 @@ export class Houses extends Scatter {
     range: number,
     /** Places kept clear (landmarks), world x, y and radius. */
     private readonly clear: { x: number; y: number; r: number }[] = [],
+    private readonly ancient = false,
   ) {
-    super([houseMesh(scene), blockMesh(scene)], cover, mask, terrain, range);
+    super(ancient ? [ancientHouseMesh(scene), courtyardMesh(scene)] : [houseMesh(scene), blockMesh(scene)], cover, mask, terrain, range);
   }
 
   protected build(ti: number, tj: number, rand: () => number, mark: MarkObstacle): number[][] {
@@ -70,7 +76,18 @@ export class Houses extends Scatter {
             if (slope > MAX_SLOPE) continue;
             // Faces the street: its long side along u.
             const yaw = -angle + Math.PI / 2;
-            if (built > 0.7 && rand() < 0.35) {
+            if (this.ancient) {
+              const tall = rand() < 0.5 ? 3.5 : 6.5;
+              const base = h - 0.3;
+              if (built > 0.4 && rand() < 0.45) {
+                // A house round a court, filling its plot.
+                mark(x, y, PLOT * 0.6, base + tall);
+                pushInstance(blocks, x, base, y, PLOT * (0.85 + rand() * 0.15), tall, PLOT * (0.85 + rand() * 0.15), yaw);
+              } else {
+                mark(x, y, PLOT * 0.5, base + tall * 1.08);
+                pushInstance(houses, x, base, y, PLOT * (0.55 + rand() * 0.25), tall, PLOT * (0.45 + rand() * 0.2), yaw);
+              }
+            } else if (built > 0.7 && rand() < 0.35) {
               // A block of flats: 4 to 8 floors.
               const floors = 4 + Math.floor(rand() * 5);
               const tall = floors * 3;
@@ -122,4 +139,53 @@ function blockMesh(scene: Scene): Mesh {
   top.position.y = 1;
   paint(top, new Color3(0.55, 0.53, 0.5));
   return finish(scene, 'blocks', [box, top]);
+}
+
+/** Lime-washed stone, a little uneven from house to house in the light. */
+const LIME = new Color3(0.86, 0.83, 0.75);
+
+/** A small ancient house 1 m each way, with a low tiled roof (a gentle pyramid). */
+function ancientHouseMesh(scene: Scene): Mesh {
+  const walls = MeshBuilder.CreateBox('ahouse-walls', { width: 1, depth: 1, height: 1 }, scene);
+  walls.position.y = 0.5;
+  paint(walls, LIME);
+  const roof = new Mesh('ahouse-roof', scene);
+  const p = [-0.53, 1, -0.53, 0.53, 1, -0.53, 0.53, 1, 0.53, -0.53, 1, 0.53, 0, 1.08, 0];
+  const vd = new VertexData();
+  vd.positions = p;
+  vd.indices = [0, 4, 1, 1, 4, 2, 2, 4, 3, 3, 4, 0];
+  const normals: number[] = [];
+  VertexData.ComputeNormals(p, vd.indices, normals);
+  vd.normals = normals;
+  vd.applyToMesh(roof);
+  paint(roof, new Color3(0.62, 0.36, 0.25));
+  roof.convertToFlatShadedMesh();
+  return finish(scene, 'ahouses', [walls, roof]);
+}
+
+/** A house round an open court, 1 m each way: four wings with flat earth roofs. */
+function courtyardMesh(scene: Scene): Mesh {
+  const parts: Mesh[] = [];
+  const wing = 0.3; // depth of a wing
+  const wings: [number, number, number, number][] = [
+    [0, 0.5 - wing / 2, 1, wing], // north
+    [0, -0.5 + wing / 2, 1, wing], // south
+    [0.5 - wing / 2, 0, wing, 1 - 2 * wing], // east
+    [-0.5 + wing / 2, 0, wing, 1 - 2 * wing], // west
+  ];
+  wings.forEach(([x, z, w, d], k) => {
+    const box = MeshBuilder.CreateBox(`court-wing-${k}`, { width: w, depth: d, height: 1 }, scene);
+    box.position.set(x, 0.5, z);
+    paint(box, LIME);
+    const top = MeshBuilder.CreateBox(`court-top-${k}`, { width: w + 0.02, depth: d + (k < 2 ? 0.02 : 0), height: 0.03 }, scene);
+    top.position.set(x, 1, z);
+    paint(top, new Color3(0.6, 0.52, 0.42));
+    parts.push(box, top);
+  });
+  // The court's paving, just above the ground.
+  const court = MeshBuilder.CreateBox('court-floor', { width: 1 - 2 * wing, depth: 1 - 2 * wing, height: 0.02 }, scene);
+  court.position.y = 0.3 / 6.5; // ~0.3 m above the house's foot, whatever its height
+  paint(court, new Color3(0.75, 0.72, 0.66));
+  parts.push(court);
+  return finish(scene, 'courtyards', parts);
 }

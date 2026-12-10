@@ -556,10 +556,10 @@ export function createMapView(scene: Scene, mask: LandMask, skyColor: Color3, su
           woods[i] = rgba[i * 4 + 1];
         }
         const grid = { cellSize: cover.cellSize, width: cover.width, height: cover.height, northWest: mask.meta.northWest, built, trees: woods };
-        trees = new Trees(scene, grid, mask, terrain, ranges.trees);
+        trees = new Trees(scene, grid, mask, terrain, ranges.trees, AREA.ancient);
         // Landmarks and lighthouses keep their ground clear of houses.
         const clear = [...landmarks, ...lighthouses].map((l) => ({ x: l.x, y: l.y, r: 90 }));
-        houses = new Houses(scene, grid, mask, terrain, ranges.houses, clear);
+        houses = new Houses(scene, grid, mask, terrain, ranges.houses, clear, AREA.ancient);
       })
       .catch((e) => console.warn('no trees or houses:', e));
   }

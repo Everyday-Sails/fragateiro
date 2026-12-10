@@ -29,5 +29,11 @@
     "scale": 0.1,
     "offset": -100
   },
-  "lighthouses": []
+  "lighthouses": [],
+  "cover": {
+    "source": "drawn by hand from the archaeological plans (scripts/ancient-cover.mjs)",
+    "cellSize": 40,
+    "width": 376,
+    "height": 332
+  }
 }
